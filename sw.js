@@ -1,14 +1,14 @@
 /* 글로벌 언어유치원 — 앱 껍데기 오프라인 캐시 (network-first: 새 배포가 바로 반영) */
-const CACHE = 'gla-v7';
+const CACHE = 'gla-v8';
 const ASSETS = [
   './',
   './index.html',
-  './css/app.css?v=1129e',
-  './js/data.js?v=1129e',
-  './js/core.js?v=1129e',
-  './js/views.js?v=1129e',
-  './js/class.js?v=1129e',
-  './js/app.js?v=1129e',
+  './css/app.css?v=1129f',
+  './js/data.js?v=1129f',
+  './js/core.js?v=1129f',
+  './js/views.js?v=1129f',
+  './js/class.js?v=1129f',
+  './js/app.js?v=1129f',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png'

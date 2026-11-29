@@ -788,6 +788,7 @@ window.V = (function () {
           '<div class="pk-line"><span>오늘 미션</span><b>' + (k.mission && k.mission.d === G.today() && k.mission.text ? esc(k.mission.text) : '아직 없어요') + '</b></div>' +
           '<div class="pk-line"><span>복습 대기</span><b>' + (due.learned.length + due.wrong.length) + '개 · 오답 ' + wrongs.length + '</b></div>' +
           '<div class="pk-line"><span>읽은 그림책</span><b>' + (k.booksRead || []).length + '권</b></div>' +
+          '<div class="pk-line"><span>여권 도장</span><b>' + LKEYS.map(l => flag(l) + ' ' + G.stampsOf(k).filter(s => s.lang === l).length).join(' · ') + '</b></div>' +
         '</div>' +
         LKEYS.map(l => {
           const p = G.progOf(k, l);
