@@ -1,5 +1,5 @@
-/* 글로벌 언어유치원 — 앱 껍데기 오프라인 캐시 */
-const CACHE = 'gla-v1';
+/* 글로벌 언어유치원 — 앱 껍데기 오프라인 캐시 (network-first: 새 배포가 바로 반영) */
+const CACHE = 'gla-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {}).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -27,15 +27,12 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   if (new URL(req.url).origin !== self.location.origin) return;
   e.respondWith(
-    caches.match(req).then(hit => {
-      if (hit) {
-        fetch(req).then(res => { if (res && res.ok) caches.open(CACHE).then(c => c.put(req, res.clone())); }).catch(() => {});
-        return hit;
+    fetch(req).then(res => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
       }
-      return fetch(req).then(res => {
-        if (res && res.ok) caches.open(CACHE).then(c => c.put(req, res.clone()));
-        return res;
-      }).catch(() => caches.match('./index.html'));
-    })
+      return res;
+    }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
   );
 });
