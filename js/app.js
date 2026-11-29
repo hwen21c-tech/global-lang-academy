@@ -384,7 +384,7 @@
       if (out.length >= want) return;
       const p = parseExtra(lang, e);
       if (!p.w || !p.ko) return;
-      if (out.some(x => x.w === p.w)) return;
+      if (out.some(x => x.w === p.w || x.ko === p.ko)) return;
       out.push({ w: p.w, ko: p.ko, emoji: emojiFor(p.w, p.ko) });
     });
     // 낱말이 모자라면 같은 단원 묶음(주차/레벨)의 낱말로 채운다
