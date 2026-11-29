@@ -434,7 +434,7 @@
   function distr(keyFn, answer, n) {
     const lang = SESSION.lang, cur = unit().id;
     const vals = uniq(LANGS[lang].units.filter(x => x.id !== cur).map(keyFn)
-      .filter(v => v && v !== answer && String(v).length <= 24));
+      .filter(v => v && v !== answer && String(v).length <= 24 && String(v).split(/\s+/).length <= 3));
     return shuffle(vals).slice(0, n);
   }
   function emojiPairs(n, excludeEmoji) {
@@ -452,7 +452,11 @@
   }
   function meanStep(u) {
     const ko = cleanKo(u.wordKo);
-    return optStep('🔊 들려주는 낱말의 뜻을 골라요', u.word, ko, [ko].concat(distr(x => cleanKo(x.wordKo), ko, 2)));
+    const cands = uniq(LANGS[SESSION.lang].units.filter(x => x.id !== u.id).map(x => cleanKo(x.wordKo)))
+      .filter(v => v && v !== ko && /^[가-힣]{1,6}$/.test(v));
+    const opts = [ko].concat(shuffle(cands).slice(0, 2));
+    while (opts.length < 3) opts.push('—');
+    return optStep('🔊 들려주는 낱말의 뜻을 골라요', u.word, ko, opts);
   }
   function buildSteps() {
     const u = unit(), band = bandOf(), lang = SESSION.lang;
