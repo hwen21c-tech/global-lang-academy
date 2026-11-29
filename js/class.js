@@ -41,7 +41,7 @@ window.C = (function () {
     });
     return {
       v: G.DRAFT_V, d: G.today(), lang: lang, unit: u.id,
-      p1: { w: null, m: null, wd: null, said: false, warm: warmCards },
+      p1: { w: null, m: null, wd: null, said: false, warm: warmCards, num: { q: null, lang: '', band: '', ok: 0, state: '', picked: null } },
       p2: { words: [], sents: [], book: [] },
       p3: { trace1: false, trace2: false, qi: 0, correct: 0, tries: 0, qs: null, meta: null, mem: false },
       p4: { rp: [], stars: 0, said: false }
@@ -52,6 +52,7 @@ window.C = (function () {
     const d = k.draft;
     if (d && d.v === G.DRAFT_V && d.d === G.today() && d.lang === lang && d.unit === u.id) {
       if (!Array.isArray(d.p1.warm)) d.p1.warm = [];
+      if (!d.p1.num || typeof d.p1.num !== 'object') d.p1.num = { q: null, lang: '', band: '', ok: 0, state: '', picked: null };
       if (!Array.isArray(d.p2.book)) d.p2.book = [];
       if (!d.p3 || !Array.isArray(d.p3.qs) && d.p3.qs !== null) d.p3 = { trace1: false, trace2: false, qi: 0, correct: 0, tries: 0, qs: null, meta: null, mem: false };
       if (!d.p4 || !Array.isArray(d.p4.rp)) d.p4 = { rp: [], stars: 0, said: false };
@@ -74,7 +75,8 @@ window.C = (function () {
     if (!u) u = G.nextUnit(lang);
     SESSION = {
       lang: lang, unitId: u.id, period: 1,
-      fb: '', fbClass: '', asm: [], mem: null, rpPick: null, rx: null
+      fb: '', fbClass: '', asm: [], mem: null, rpPick: null, rx: null,
+      song: { id: window.SONGLAB ? window.SONGLAB.todayId(lang) : null, playing: false, idx: -1, blank: null }
     };
     ensureDraft(lang, u);
     return SESSION;
@@ -392,7 +394,39 @@ window.C = (function () {
         '</div>' +
         (periodDone(1) ? '<div class="row" style="margin-top:8px"><button class="btn good wide" data-act="period" data-n="2" type="button">2교시로 가기 →</button></div>' : '') +
         '<div id="warmBox">' + warmHTML() + '</div>' +
+        numberWarmHTML() +
       '</div>';
+  }
+
+  /* ---------------- 🔢 1분 외국어 숫자 세기 (필수 아님 · 가볍게) ---------------- */
+  const NUM_P = { answer: 'cnum-answer', next: 'cnum-next', say: 'cnum-say' };
+  function ensureNum() {
+    const d = draft(), band = bandOf();
+    if (!d.p1.num) d.p1.num = { q: null, lang: '', band: '', ok: 0, state: '', picked: null };
+    const nq = d.p1.num;
+    if (!nq.q || nq.lang !== SESSION.lang || nq.band !== band) {
+      nq.q = window.SONGLAB.question(SESSION.lang, band);
+      nq.lang = SESSION.lang; nq.band = band; nq.state = ''; nq.picked = null;
+      G.save();
+    }
+    return nq;
+  }
+  function numberWarmHTML() {
+    const nq = ensureNum(), band = bandOf();
+    const chips = window.SONGLAB.NUM_WORDS[SESSION.lang].map(w =>
+      '<button class="wchip numchip" data-speak="numword" data-i="' + (w.n - 1) + '" type="button">' +
+        '<b>' + w.n + '</b> ' + esc(w.w) + (w.sub ? ' <span class="tiny muted">' + esc(w.sub) + '</span>' : '') + '</button>').join('');
+    return '<div class="kicker" style="margin-top:16px">⑤ 🔢 1분 외국어 숫자 세기</div>' +
+      '<div class="tiny muted" style="margin-top:2px;word-break:keep-all">' +
+        (band === 'pre' ? '그림을 세어 봐요' : '외국어로 셈해 봐요') + ' · 안 풀고 넘어가도 돼요 · 맞힌 문제 ' + (nq.ok || 0) + '개 · 숫자 카드를 누르면 그 나라 말로 읽어 줘요.</div>' +
+      '<div id="numWarmBox">' + window.SONGLAB.numBoxHTML(nq.q, nq, NUM_P) + '</div>' +
+      '<div class="num-chips">' + chips + '</div>';
+  }
+  function paintNumBox() {
+    const box = document.getElementById('numWarmBox');
+    const nq = ensureNum();
+    if (box) box.innerHTML = window.SONGLAB.numBoxHTML(nq.q, nq, NUM_P);
+    return nq;
   }
 
   function warmHTML() {
@@ -863,7 +897,99 @@ window.C = (function () {
             '<div class="row" style="margin-top:12px"><button class="btn good wide" data-act="said" type="button">하원 도장 받기 + 🪙 ' + COIN + '코인</button></div>'
           : '<p class="tiny" style="margin-top:8px;color:#8A6A3A;font-weight:800">대화 ' + doneN + ' / ' + rp.length + '턴 — 3턴을 마치면 도장을 받을 수 있어요.</p>') +
         '<p class="tiny muted" style="margin-top:8px">마치면 ' + flag(SESSION.lang) + ' 여권에 도장이 쾅! 오늘의 도장과 <b>아빠에게 ' + COIN + '코인</b>을 받아요.</p>' +
+        songHTML() +
       '</div>';
+  }
+
+  /* ---------------- 🎵 하원 동요 시간 (Sing Along) ---------------- */
+  function songState() {
+    if (!SESSION.song) SESSION.song = { id: null, playing: false, idx: -1, blank: null };
+    const s = SESSION.song;
+    const list = window.SONGLAB.listOf(SESSION.lang);
+    const cur = s.id ? window.SONGLAB.byId(s.id) : null;
+    if (!cur || cur.lang !== SESSION.lang) {
+      const today = window.SONGLAB.todayId(SESSION.lang);
+      s.id = today || (list[0] && list[0].id) || null;
+      s.playing = false; s.idx = -1; s.blank = null;
+    }
+    return s;
+  }
+  function ensureBlank() {
+    const s = songState();
+    if (!s.blank || s.blank.song !== s.id) s.blank = window.SONGLAB.makeBlank(SESSION.lang, window.SONGLAB.byId(s.id));
+    return s.blank;
+  }
+  function songHTML() {
+    const s = songState(), song = window.SONGLAB.byId(s.id);
+    if (!song) return '';
+    const elem = bandOf() === 'elem';
+    return '<div class="song-wrap">' +
+      '<div class="kicker" style="margin-top:16px">🎵 하원 동요 시간 · Sing Along</div>' +
+      '<div class="tiny muted" style="margin-top:2px">오늘의 하원 동요를 한 줄씩 따라 불러요. 노래로 오늘 수업을 신나게 마무리!</div>' +
+      window.SONGLAB.chipsHTML(SESSION.lang, s.id, 'csong-pick') +
+      window.SONGLAB.songCardHTML(song, s, { box: 'songCard', line: 'csong-line', play: 'csong-play', stop: 'csong-stop' }) +
+      (elem
+        ? '<div class="kicker" style="margin-top:14px">✏️ 가사 빈칸 채우기 <span class="tiny muted">· 초등반 보너스</span></div>' +
+          window.SONGLAB.blankHTML(ensureBlank(), { blank: 'csong-blank', blankNext: 'csong-blank-next' })
+        : '<p class="tiny muted" style="margin-top:8px">가사 빈칸 채우기는 ' + BANDS.elem.emoji + ' 초등반에서 열려요.</p>') +
+    '</div>';
+  }
+  function paintSong() {
+    const s = SESSION && SESSION.song;
+    const card = document.getElementById('songCard');
+    if (!s || !card) return;
+    const lines = card.querySelectorAll('.song-line');
+    Array.prototype.forEach.call(lines, (el, i) => {
+      el.classList.toggle('on', s.idx >= 0 && i === s.idx);
+      el.classList.toggle('sung', s.idx >= 0 && i < s.idx);
+    });
+    const main = card.querySelector('.song-ctrl .btn');
+    if (main) {
+      main.textContent = s.playing ? '⏹ 멈춤' : '▶ 같이 부르기';
+      main.dataset.act = s.playing ? 'csong-stop' : 'csong-play';
+    }
+  }
+  function songPlay(from) {
+    const s = songState();
+    if (!window.SONGLAB.byId(s.id)) return;
+    s.playing = true;
+    s.idx = Math.max(0, from || 0);
+    playSongLine();
+  }
+  let SONG_SEQ = 0;
+  function playSongLine() {
+    const s = SESSION && SESSION.song;
+    const song = s ? window.SONGLAB.byId(s.id) : null;
+    if (!s || !song) return;
+    if (s.idx >= song.lines.length) {
+      s.playing = false; s.idx = -1;
+      paintSong();
+      G.chimeStamp();
+      G.toast('한 곡 다 불렀어요! 🎵');
+      return;
+    }
+    paintSong();
+    const line = song.lines[s.idx];
+    const my = ++SONG_SEQ;
+    let moved = false;
+    const next = () => {
+      if (moved || !s.playing || s.tok !== my) return;
+      moved = true;
+      s.idx++;
+      setTimeout(() => { if (s.playing) playSongLine(); }, 240);
+    };
+    s.tok = my;
+    const okSpeech = G.speak(line.t, SESSION.lang, { rate: 0.9, onend: next });
+    if (!okSpeech) { s.playing = false; s.idx = -1; paintSong(); return; }
+    /* 음성 onend가 안 오는 브라우저에서도 한 줄씩 넘어가게 */
+    setTimeout(next, 1500 + String(line.t).length * 110);
+  }
+  function stopSong() {
+    if (!SESSION || !SESSION.song) return;
+    SESSION.song.playing = false;
+    SESSION.song.idx = -1;
+    G.stopSpeak();
+    paintSong();
   }
 
   function rpPick(turnIdx, optIdx) {
@@ -997,6 +1123,9 @@ window.C = (function () {
       '<div class="row">' +
         '<a class="btn wide" href="#/passport" data-close="stampModal">🛂 여권 보기</a>' +
         '<a class="btn primary wide" href="#/lobby" data-close="stampModal">로비로</a>' +
+      '</div>' +
+      '<div class="row" style="margin:0 0 4px">' +
+        '<button class="btn wide" data-act="song-open" type="button">🎵 오늘의 하원 동요 부르기</button>' +
       '</div>';
     G.openModal('stampModal');
     if (fresh) setTimeout(() => G.tone([659.25, 880]), 260);
@@ -1033,6 +1162,11 @@ window.C = (function () {
       return G.speak(b.panels[i].s, lang, { rate: el && el.dataset.slow ? 0.62 : 1 });
     }
     if (kind === 'tone') return G.speak((el && el.dataset.text) || u.word, lang, { rate: 0.9 });
+    if (kind === 'numword') {
+      const lg = el && el.dataset.lang ? el.dataset.lang : lang;
+      const nw = window.SONGLAB.numWord(lg, (i || 0) + 1);
+      return G.speak(nw.w, lg, { rate: 0.85 });
+    }
     if (kind === 'step') {
       const st = (draft().p3.qs || [])[draft().p3.qi];
       if (!st) return false;
@@ -1083,6 +1217,7 @@ window.C = (function () {
         if (n === 4 && !periodDone(3)) { G.toast('3교시 퀴즈와 짝 맞추기를 먼저 마쳐요'); return true; }
         if (n === 2 && !periodDone(1)) { G.toast('1교시를 먼저 마쳐요'); return true; }
       }
+      stopSong();
       SESSION.period = n;
       repaint();
       return true;
@@ -1200,6 +1335,85 @@ window.C = (function () {
     }
     if (act === 'rp-pick') { rpPick(Number(el.dataset.i), Number(el.dataset.o)); return true; }
     if (act === 'rp-mic') { startMic(roleplayData()[2].stt); return true; }
+    if (act === 'cnum-answer') {
+      const nq = ensureNum(), q = nq.q;
+      if (!q || nq.state) return true;
+      const o = q.opts[Number(el.dataset.i)];
+      nq.picked = Number(el.dataset.i);
+      if (o && o.v === String(q.res)) {
+        nq.state = 'ok'; nq.ok = (nq.ok || 0) + 1;
+        G.save(); G.chimeGood();
+        G.speak(q.praise, SESSION.lang, { rate: 0.95 });
+      } else {
+        nq.state = 'no';
+        G.save(); G.chimeSoft();
+        G.speak(q.answerWord.w, SESSION.lang, { rate: 0.7 });
+      }
+      paintNumBox();
+      return true;
+    }
+    if (act === 'cnum-next') {
+      const nq = ensureNum();
+      nq.q = window.SONGLAB.question(SESSION.lang, bandOf());
+      nq.state = ''; nq.picked = null;
+      G.save(); paintNumBox();
+      return true;
+    }
+    if (act === 'cnum-say') {
+      const nq = ensureNum();
+      if (nq.q) G.speak(nq.q.prompt, SESSION.lang, { rate: 0.92 });
+      return true;
+    }
+    if (act === 'csong-pick') {
+      stopSong();
+      const s = songState();
+      const song = window.SONGLAB.byId(el.dataset.id);
+      if (song && song.lang === SESSION.lang) { s.id = song.id; s.blank = null; s.idx = -1; }
+      repaint({ keepScroll: true });
+      return true;
+    }
+    if (act === 'csong-play') { songPlay(0); return true; }
+    if (act === 'csong-stop') { stopSong(); return true; }
+    if (act === 'csong-line') {
+      const s = songState();
+      const i = Number(el.dataset.i);
+      const song = window.SONGLAB.byId(s.id);
+      if (!song || !song.lines[i]) return true;
+      stopSong();
+      s.idx = i;
+      paintSong();
+      G.speak(song.lines[i].t, SESSION.lang, { rate: 0.9 });
+      return true;
+    }
+    if (act === 'csong-blank') {
+      const b = ensureBlank();
+      if (!b || b.state) return true;
+      const i = Number(el.dataset.i), o = b.opts[i];
+      b.picked = i;
+      b.state = o && o.ok ? 'ok' : 'no';
+      if (b.state === 'ok') { G.chimeGood(); G.speak(b.word, SESSION.lang, { rate: 0.9 }); }
+      else { G.chimeSoft(); G.speak(b.word, SESSION.lang, { rate: 0.7 }); }
+      repaint({ keepScroll: true });
+      return true;
+    }
+    if (act === 'csong-blank-next') {
+      const s = songState();
+      const prev = s.blank && s.blank.lineIdx;
+      s.blank = window.SONGLAB.makeBlank(SESSION.lang, window.SONGLAB.byId(s.id), prev);
+      repaint({ keepScroll: true });
+      return true;
+    }
+    if (act === 'song-open') {
+      G.closeModal('stampModal');
+      SESSION.period = 4;
+      repaint({ keepScroll: true });
+      setTimeout(() => {
+        const card = document.getElementById('songCard');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        songPlay(0);
+      }, 120);
+      return true;
+    }
     if (act === 'rp-skip') {
       const t2 = roleplayData()[2];
       pushTurn({ t: t2.stt, ko: '직접 따라 말했어요', ok: true, stars: 0 });
@@ -1250,6 +1464,7 @@ window.C = (function () {
     set SESSION(v) { SESSION = v; },
     startClass, ensureSession, ensureDraft, renderClass, handleAct, speakKind, afterPaint,
     periodDone, stageProgress, unit, draft, initTrace, clearTrace, finishLesson, showStamp,
+    stopSong, songPlay,
     resetSession() { SESSION = null; }
   };
 })();

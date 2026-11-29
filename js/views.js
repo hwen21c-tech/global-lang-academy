@@ -19,6 +19,9 @@ window.V = (function () {
   const BOOK = { id: null, panel: 0, heard: {} };
   const RV = { i: 0, qs: [], score: 0, done: false, tries: 0 };
   const RADIO = { lang: 'all', idx: 0, playing: false, auto: true };
+  const RS = { lang: 'en', id: null, playing: false, idx: -1, blank: null };
+  const RNU = { lang: 'all', q: null, state: '', picked: null, ok: 0, tries: 0 };
+  const NUM_P = { answer: 'rnum-answer', next: 'rnum-next', say: 'rnum-say' };
   const MISSION_LANG = { v: 'en' };
   const BOOKS = { stage: 0 };
   let PASS_OPEN = false;
@@ -708,17 +711,133 @@ window.V = (function () {
     const view = sub || RV.tab || 'quiz';
     RV.tab = view;
     const head = '' +
-      '<div class="page-head"><div><h1>🔁 복습·라디오</h1><div class="sub">에빙하우스 자동 복습 · 오답 노트 · 흘려듣기</div></div></div>' +
+      '<div class="page-head"><div><h1>🔁 복습·라디오</h1><div class="sub">에빙하우스 자동 복습 · 오답 노트 · 흘려듣기 · 3개국 동요 · 숫자 놀이</div></div></div>' +
       '<div class="stat-row">' +
         '<div class="stat"><b>' + (due.learned.length + due.wrong.length) + '</b><span>오늘 복습</span></div>' +
         '<div class="stat"><b>' + wrongs.filter(w => !w.fixed).length + '</b><span>오답 노트</span></div>' +
         '<div class="stat"><b>' + learned.length + '</b><span>배운 낱말</span></div>' +
       '</div>' +
-      '<div class="lang-tabs">' + [['quiz', '🧠 복습 퀴즈'], ['wrong', '📕 오답 노트'], ['radio', '🎧 라디오']].map(t =>
+      '<div class="lang-tabs wrap">' + [['quiz', '🧠 복습 퀴즈'], ['wrong', '📕 오답 노트'], ['radio', '🎧 라디오'], ['song', '🎵 동요관'], ['num', '🔢 숫자 놀이']].map(t =>
         '<button class="' + (view === t[0] ? 'on' : '') + '" data-act="rv-tab" data-tab="' + t[0] + '" type="button">' + t[1] + '</button>').join('') + '</div>';
     if (view === 'wrong') return head + wrongList();
     if (view === 'radio') return head + radioHTML();
+    if (view === 'song') return head + songGalleryHTML();
+    if (view === 'num') return head + numPlayHTML();
     return head + reviewQuizHTML();
+  }
+
+  /* ---------------- 🎵 3개국 동요관 (수업 밖에서도) ---------------- */
+  function songGalleryHTML() {
+    const lang = LANGS[RS.lang] ? RS.lang : 'en';
+    RS.lang = lang;
+    const list = window.SONGLAB.listOf(lang);
+    let song = RS.id ? window.SONGLAB.byId(RS.id) : null;
+    if (!song || song.lang !== lang) { song = list[0]; RS.id = song.id; RS.idx = -1; RS.playing = false; RS.blank = null; }
+    const elem = G.bandOf() === 'elem';
+    return '<div class="lang-tabs mini">' + LKEYS.map(k =>
+        '<button class="' + (lang === k ? 'on' : '') + '" data-act="rsong-lang" data-lang="' + k + '" type="button">' + flag(k) + ' ' + LANGS[k].name + '</button>').join('') + '</div>' +
+      '<div class="song-rows">' + list.map(s =>
+        '<button class="song-row' + (s.id === song.id ? ' on' : '') + '" data-act="rsong-pick" data-id="' + s.id + '" type="button">' +
+          '<span class="em">' + s.em + '</span>' +
+          '<span class="sr-t"><b>' + esc(s.title) + '</b><span>' + esc(s.ko) + '</span></span>' +
+          '<span class="tiny muted">' + s.lines.length + '줄</span>' +
+        '</button>').join('') + '</div>' +
+      window.SONGLAB.songCardHTML(song, RS, { box: 'rsongCard', line: 'rsong-line', play: 'rsong-play', stop: 'rsong-stop' }) +
+      (elem
+        ? '<div class="kicker" style="margin-top:14px">✏️ 가사 빈칸 채우기 <span class="tiny muted">· 초등반 보너스</span></div>' +
+          window.SONGLAB.blankHTML(ensureRSongBlank(), { blank: 'rsong-blank', blankNext: 'rsong-blank-next' })
+        : '<p class="tiny muted" style="margin-top:10px">🦋 동요는 유아반도 그대로 불러요. 가사 빈칸 채우기는 ' + BANDS.elem.emoji + ' 초등반에서 열려요.</p>');
+  }
+  function ensureRSongBlank() {
+    if (!RS.blank || RS.blank.song !== RS.id) RS.blank = window.SONGLAB.makeBlank(RS.lang, window.SONGLAB.byId(RS.id));
+    return RS.blank;
+  }
+  function paintRSong() {
+    const card = document.getElementById('rsongCard');
+    if (!card) return;
+    const lines = card.querySelectorAll('.song-line');
+    Array.prototype.forEach.call(lines, (el, i) => {
+      el.classList.toggle('on', RS.idx >= 0 && i === RS.idx);
+      el.classList.toggle('sung', RS.idx >= 0 && i < RS.idx);
+    });
+    const main = card.querySelector('.song-ctrl .btn');
+    if (main) {
+      main.textContent = RS.playing ? '⏹ 멈춤' : '▶ 같이 부르기';
+      main.dataset.act = RS.playing ? 'rsong-stop' : 'rsong-play';
+    }
+  }
+  function rsongPlay(from) {
+    const song = window.SONGLAB.byId(RS.id);
+    if (!song) return;
+    RS.playing = true;
+    RS.idx = Math.max(0, from || 0);
+    rsongStep();
+  }
+  let RSONG_SEQ = 0;
+  function rsongStep() {
+    const song = window.SONGLAB.byId(RS.id);
+    if (!song || !RS.playing) return;
+    if (RS.idx >= song.lines.length) {
+      RS.playing = false; RS.idx = -1;
+      paintRSong();
+      G.chimeStamp();
+      G.toast('한 곡 다 불렀어요! 🎵');
+      return;
+    }
+    paintRSong();
+    const line = song.lines[RS.idx];
+    const my = ++RSONG_SEQ;
+    let moved = false;
+    RS.tok = my;
+    const next = () => {
+      if (moved || !RS.playing || RS.tok !== my) return;
+      moved = true;
+      RS.idx++;
+      setTimeout(() => { if (RS.playing) rsongStep(); }, 240);
+    };
+    const okSpeech = G.speak(line.t, RS.lang, { rate: 0.9, onend: next });
+    if (!okSpeech) { RS.playing = false; RS.idx = -1; paintRSong(); return; }
+    setTimeout(next, 1500 + String(line.t).length * 110);
+  }
+  function stopSong() {
+    RS.playing = false;
+    RS.idx = -1;
+    G.stopSpeak();
+    paintRSong();
+  }
+
+  /* ---------------- 🔢 외국어 숫자 놀이 (수업 밖에서도) ---------------- */
+  function nextNum() {
+    const lang = RNU.lang === 'all' ? LKEYS[Math.floor(Math.random() * LKEYS.length)] : RNU.lang;
+    RNU.band = G.bandOf();
+    RNU.q = window.SONGLAB.question(lang, RNU.band);
+    RNU.state = ''; RNU.picked = null;
+    return RNU.q;
+  }
+  function ensureRNum() {
+    if (!RNU.q) nextNum();
+    else if (RNU.band !== G.bandOf()) nextNum();
+    else if (RNU.lang !== 'all' && RNU.q.lang !== RNU.lang) nextNum();
+    return RNU.q;
+  }
+  function numPlayHTML() {
+    const q = ensureRNum();
+    const band = G.bandOf();
+    const chips = window.SONGLAB.NUM_WORDS[q.lang].map(w =>
+      '<button class="wchip numchip" data-speak="numword" data-i="' + (w.n - 1) + '" data-lang="' + q.lang + '" type="button">' +
+        '<b>' + w.n + '</b> ' + esc(w.w) + (w.sub ? ' <span class="tiny muted">' + esc(w.sub) + '</span>' : '') + '</button>').join('');
+    return '<div class="lang-tabs mini">' + ['all'].concat(LKEYS).map(k =>
+        '<button class="' + (RNU.lang === k ? 'on' : '') + '" data-act="rnum-lang" data-lang="' + k + '" type="button">' + (k === 'all' ? '🌍 전체' : flag(k) + ' ' + LANGS[k].name) + '</button>').join('') + '</div>' +
+      '<div class="card pad">' +
+        '<div class="kicker">' + flag(q.lang) + ' ' + BANDS[band].emoji + ' ' + BANDS[band].name + ' 숫자 놀이 · 맞힌 ' + (RNU.ok || 0) + '문제</div>' +
+        '<div class="tiny muted" style="margin-top:2px">' + (band === 'pre' ? '그림을 세고 그 나라 말 숫자를 골라요.' : '외국어 숫자 말로 셈을 풀어요.') + ' 풀 때마다 새 문제가 나와요.</div>' +
+        '<div id="numPlayBox">' + window.SONGLAB.numBoxHTML(q, RNU, NUM_P) + '</div>' +
+        '<div class="num-chips">' + chips + '</div>' +
+      '</div>';
+  }
+  function paintNumPlay() {
+    const box = document.getElementById('numPlayBox');
+    if (box) box.innerHTML = window.SONGLAB.numBoxHTML(ensureRNum(), RNU, NUM_P);
   }
 
   function wrongList() {
@@ -975,6 +1094,11 @@ window.V = (function () {
       const q = RV.qs[RV.i];
       return q ? G.speak(q.audio, q.lang, { rate: 0.95 }) : false;
     }
+    if (kind === 'numword') {
+      const lang = el && el.dataset.lang ? el.dataset.lang : 'en';
+      const nw = window.SONGLAB.numWord(lang, (i || 0) + 1);
+      return G.speak(nw.w, lang, { rate: 0.85 });
+    }
     if (kind === 'wrong') {
       const k = G.kid();
       const w = (k.review.wrong || []).filter(x => x.id === el.dataset.id)[0];
@@ -1191,7 +1315,72 @@ window.V = (function () {
     }
 
     /* ---- 복습·라디오 ---- */
-    if (act === 'rv-tab') { stopRadio(); RV.tab = el.dataset.tab; repaint({ keepScroll: true }); return true; }
+    if (act === 'rv-tab') { stopRadio(); stopSong(); RV.tab = el.dataset.tab; repaint({ keepScroll: true }); return true; }
+    if (act === 'rsong-lang') { stopSong(); RS.lang = el.dataset.lang; RS.id = null; RS.blank = null; repaint({ keepScroll: true }); return true; }
+    if (act === 'rsong-pick') {
+      stopSong();
+      RS.id = el.dataset.id; RS.idx = -1; RS.blank = null;
+      repaint({ keepScroll: true });
+      return true;
+    }
+    if (act === 'rsong-play') { rsongPlay(0); return true; }
+    if (act === 'rsong-stop') { stopSong(); return true; }
+    if (act === 'rsong-line') {
+      const i = Number(el.dataset.i);
+      const song = window.SONGLAB.byId(RS.id);
+      if (!song || !song.lines[i]) return true;
+      stopSong();
+      RS.idx = i;
+      paintRSong();
+      G.speak(song.lines[i].t, RS.lang, { rate: 0.9 });
+      return true;
+    }
+    if (act === 'rsong-blank') {
+      const b = ensureRSongBlank();
+      if (!b || b.state) return true;
+      const i = Number(el.dataset.i), o = b.opts[i];
+      b.picked = i;
+      b.state = o && o.ok ? 'ok' : 'no';
+      if (b.state === 'ok') { G.chimeGood(); G.speak(b.word, RS.lang, { rate: 0.9 }); }
+      else { G.chimeSoft(); G.speak(b.word, RS.lang, { rate: 0.7 }); }
+      repaint({ keepScroll: true });
+      return true;
+    }
+    if (act === 'rsong-blank-next') {
+      const prev = RS.blank && RS.blank.lineIdx;
+      RS.blank = window.SONGLAB.makeBlank(RS.lang, window.SONGLAB.byId(RS.id), prev);
+      repaint({ keepScroll: true });
+      return true;
+    }
+    if (act === 'rnum-lang') {
+      RNU.lang = el.dataset.lang;
+      RNU.q = null; RNU.state = ''; RNU.picked = null;
+      repaint({ keepScroll: true });
+      return true;
+    }
+    if (act === 'rnum-answer') {
+      const q = ensureRNum();
+      if (!q || RNU.state) return true;
+      const i = Number(el.dataset.i), o = q.opts[i];
+      RNU.picked = i;
+      if (o && o.v === String(q.res)) {
+        RNU.state = 'ok'; RNU.ok = (RNU.ok || 0) + 1;
+        G.chimeGood();
+        G.speak(q.praise, q.lang, { rate: 0.95 });
+      } else {
+        RNU.state = 'no'; RNU.tries = (RNU.tries || 0) + 1;
+        G.chimeSoft();
+        G.speak(q.answerWord.w, q.lang, { rate: 0.7 });
+      }
+      paintNumPlay();
+      return true;
+    }
+    if (act === 'rnum-next') { nextNum(); paintNumPlay(); return true; }
+    if (act === 'rnum-say') {
+      const q = ensureRNum();
+      if (q) G.speak(q.prompt, q.lang, { rate: 0.92 });
+      return true;
+    }
     if (act === 'rv-start') { startReview(el.dataset.mode || 'due'); return true; }
     if (act === 'rv-start-wrong') { RV.tab = 'quiz'; startReview('wrong'); return true; }
     if (act === 'rv-restart') { startReview('due'); return true; }
@@ -1271,7 +1460,8 @@ window.V = (function () {
     renderLobby, renderCurriculum, renderPassport, renderPhonics, renderSpeed, renderBooks, renderReview,
     renderParentDash, renderProfileModal, handleAct, speakKind, afterPaint,
     get PH() { return PH; }, get PHQ() { return PHQ; }, get RV() { return RV; }, get RADIO() { return RADIO; },
-    stopRadio, stopLoop, stopBlendLoop, radioPlay, startReview, repaintPhQuiz,
+    get RS() { return RS; }, get RNU() { return RNU; },
+    stopRadio, stopLoop, stopBlendLoop, radioPlay, startReview, repaintPhQuiz, stopSong, rsongPlay,
     set CUR(q) { CUR.q = q; }
   };
 })();

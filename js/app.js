@@ -52,6 +52,7 @@
       V.stopRadio();
       V.stopLoop();
       V.stopBlendLoop();
+      if (C.stopSong) C.stopSong();
       G.stopSpeak();
     }
     LAST = name;

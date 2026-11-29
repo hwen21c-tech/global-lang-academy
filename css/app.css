@@ -1138,3 +1138,96 @@ body.class-mode .view { padding-bottom: 28px; }
 
 /* 삽화는 화면 폭에 맞춰 부드럽게 */
 .scene-svg { display: block; }
+
+/* =====================================================================
+   v4 · 🔢 외국어 숫자 세기 · 🎵 3개국 동요 (1교시 ⑤ · 4교시 · 복습 탭)
+   ===================================================================== */
+.lang-tabs.wrap { flex-wrap: wrap; }
+.lang-tabs.wrap button { flex: 1 1 30%; min-width: 0; min-height: 34px; font-size: 11.5px; padding: 0 4px; white-space: nowrap; }
+
+/* ---------- 숫자 워밍업 ---------- */
+.num-box {
+  margin-top: 8px; padding: 12px; border-radius: 18px;
+  background: linear-gradient(160deg, #FFF9EE, #FFF1DC);
+  border: 1.5px solid var(--line-strong);
+}
+.num-q { font-size: 15px; font-weight: 900; word-break: keep-all; }
+.num-qk { font-size: 11px; color: var(--ink-soft); font-weight: 700; margin-top: 2px; word-break: keep-all; }
+.num-stage { display: grid; place-items: center; margin-top: 8px; padding: 8px 6px; border-radius: 14px; background: #FFFDF8; border: 1px dashed var(--line-strong); }
+.num-emojis { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 6.3em; font-size: clamp(19px, 6.2vw, 27px); line-height: 1.25; }
+.num-emojis span { width: 1.16em; text-align: center; }
+.num-math { font-size: clamp(22px, 7.4vw, 30px); font-weight: 900; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.num-math b { color: var(--accent); font-weight: 900; }
+.num-math i { color: var(--ink-mute); font-style: normal; }
+.opts.nums { grid-template-columns: repeat(2, 1fr); }
+.num-opt { flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 58px; padding: 6px 4px; gap: 0; }
+.num-opt.has-n { min-height: 62px; }
+.num-opt .num-n { font-size: 19px; font-weight: 900; line-height: 1.1; color: var(--accent); }
+.num-opt .num-w { font-size: 14px; font-weight: 900; word-break: keep-all; }
+.num-opt .num-sub { font-size: 9.5px; color: var(--ink-mute); font-weight: 700; }
+.num-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.numchip { font-size: 11px; padding: 5px 8px; min-width: 0; }
+.numchip b { color: var(--accent); font-size: 11.5px; }
+
+/* ---------- 동요 ---------- */
+.song-wrap { margin-top: 6px; }
+.song-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 4px; }
+.song-chip {
+  flex: 1 1 45%; min-width: 0; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto;
+  column-gap: 6px; align-items: center; text-align: left;
+  padding: 7px 10px; border-radius: 14px; background: var(--card);
+  border: 1.5px solid var(--line);
+}
+.song-chip .em { grid-row: 1 / span 2; font-size: 19px; }
+.song-chip b { font-size: 11.5px; font-weight: 900; word-break: keep-all; line-height: 1.25; }
+.song-chip .ko { font-size: 9.5px; color: var(--ink-mute); font-weight: 700; }
+.song-chip.on { border-color: var(--ja); background: var(--ja-soft); }
+.song-card {
+  margin-top: 8px; padding: 12px; border-radius: 20px;
+  background: linear-gradient(165deg, #FFFCF6, #FDF2E9);
+  border: 1.5px solid var(--line-strong); box-shadow: var(--shadow);
+}
+.song-head { display: flex; align-items: center; gap: 8px; }
+.song-head .song-em { font-size: 24px; }
+.song-head b { display: block; font-size: 14px; font-weight: 900; word-break: keep-all; }
+.song-head span { display: block; font-size: 10.5px; color: var(--ink-soft); font-weight: 700; word-break: keep-all; }
+.song-lines { display: grid; gap: 4px; margin-top: 10px; }
+.song-line {
+  display: grid; gap: 1px; text-align: left; padding: 7px 9px; border-radius: 12px;
+  background: #FFFDF8; border: 1.5px solid transparent; transition: background .18s, border-color .18s, transform .18s;
+}
+.song-line .sl-t { font-size: 14px; font-weight: 900; word-break: keep-all; line-height: 1.35; }
+.song-line .sl-k { font-size: 10.5px; color: var(--ink-soft); font-weight: 700; word-break: keep-all; }
+.song-line.sung { background: #F6F1E4; opacity: .72; }
+.song-line.sung .sl-t { color: var(--ink-soft); }
+.song-line.on {
+  background: #FFF1CD; border-color: #EACF87;
+  box-shadow: 0 0 0 3px rgba(234, 207, 135, .28);
+  transform: translateX(2px);
+}
+.song-line.on .sl-t { color: #7A5A12; }
+.song-ctrl { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.song-ctrl .tiny { flex: 1 1 120px; min-width: 0; }
+.song-rows { display: grid; gap: 5px; margin-top: 4px; }
+.song-row {
+  display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center;
+  padding: 9px 10px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); text-align: left;
+}
+.song-row .em { font-size: 18px; }
+.song-row .sr-t { display: grid; min-width: 0; }
+.song-row .sr-t b { font-size: 12.5px; font-weight: 900; word-break: keep-all; }
+.song-row .sr-t span { font-size: 10.5px; color: var(--ink-soft); font-weight: 700; }
+.song-row.on { border-color: var(--ja); background: var(--ja-soft); }
+
+/* 가사 빈칸 채우기 */
+.blank-card {
+  margin-top: 6px; padding: 11px; border-radius: 18px;
+  background: #FBF7EC; border: 1.5px dashed var(--line-strong);
+}
+.blank-line { font-size: 15px; font-weight: 900; word-break: keep-all; line-height: 1.4; }
+.blank-opt { justify-content: center; text-align: center; min-height: 44px; }
+
+@media (max-width: 359px) {
+  .lang-tabs.wrap button { font-size: 10.5px; }
+  .num-opt .num-w { font-size: 12.5px; }
+}
