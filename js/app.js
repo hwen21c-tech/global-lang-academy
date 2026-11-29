@@ -328,6 +328,18 @@
     ensureDraft(lang, u);
     return SESSION;
   }
+  function ensureSession() {
+    if (SESSION) return SESSION;
+    SESSION = {
+      lang: 'en', unitId: null, period: 1,
+      steps: null, stepBand: null, stepUnit: null,
+      asm: [], fb: '', fbClass: '',
+      radio: { lang: 'all', idx: 0, playing: false, auto: true },
+      snack: { lang: 'en', item: D.snacks[0].id },
+      place: { lang: 'en', step: 0, score: 0 }
+    };
+    return SESSION;
+  }
   const unit = () => LANGS[SESSION.lang].units.filter(u => u.id === SESSION.unitId)[0] || LANGS[SESSION.lang].units[0];
   const draft = () => ensureDraft(SESSION.lang, unit());
 
@@ -546,9 +558,9 @@
     if (SESSION) stopRadio();
     if (name === 'curriculum') { setTab('curriculum'); view.innerHTML = renderCurriculum(parts[1]); }
     else if (name === 'passport') { setTab('passport'); view.innerHTML = renderPassport(); }
-    else if (name === 'snack') { setTab('snack'); view.innerHTML = renderSnack(); }
-    else if (name === 'radio') { setTab('radio'); view.innerHTML = renderRadio(); }
-    else if (name === 'placement') { setTab(''); view.innerHTML = renderPlacement(); }
+    else if (name === 'snack') { setTab('snack'); ensureSession(); view.innerHTML = renderSnack(); }
+    else if (name === 'radio') { setTab('radio'); ensureSession(); view.innerHTML = renderRadio(); }
+    else if (name === 'placement') { setTab(''); ensureSession(); view.innerHTML = renderPlacement(); }
     else { setTab('lobby'); view.innerHTML = renderLobby(); }
     if (!keep) window.scrollTo(0, 0);
   }
@@ -597,9 +609,10 @@
         ['🎧', '흘려듣기 라디오', '배운 말 계속 듣기', '#/radio'],
         ['📚', '131단원', '영84 · 일25 · 중22', '#/curriculum'],
         ['🎓', '입학 레벨 테스트', '3문제로 반 정하기', '#/placement'],
-        ['📘', '사용 설명서', '처음이면 여기부터', '#help']
-      ].map(f =>
-        '<a class="fac" href="' + f[3] + '"><span class="em">' + f[0] + '</span><b>' + f[1] + '</b><span>' + f[2] + '</span></a>').join('') +
+        ['📘', '사용 설명서', '처음이면 여기부터', 'help']
+      ].map(f => f[3] === 'help'
+        ? '<button class="fac" data-act="help" type="button"><span class="em">' + f[0] + '</span><b>' + f[1] + '</b><span>' + f[2] + '</span></button>'
+        : '<a class="fac" href="' + f[3] + '"><span class="em">' + f[0] + '</span><b>' + f[1] + '</b><span>' + f[2] + '</span></a>').join('') +
       '</div>' +
 
       '<p class="tiny muted" style="margin:16px 4px 0;line-height:1.6">이름·진도·도장은 이 기기 브라우저에만 저장돼요. 아이 사진과 위치는 쓰지 않아요.</p>';
@@ -741,7 +754,7 @@
         teachPanel(u) +
         (periodDone(2)
           ? '<div class="row" style="margin-top:12px"><button class="btn good wide" data-act="period" data-n="3" type="button">3교시로 가기 →</button></div>'
-          : '<p class="tiny muted" style="margin-top:10px">낱말 ' + wordGoal + '개를 듣고' + (band === 'elem' ? ' 문장도 1개' : '') + ' 들으면 2교시 완료! (' +
+          : '<p class="tiny muted" style="margin-top:10px">낱말 ' + wordGoal + '개 이상을 듣고' + (band === 'elem' ? ' 문장도 1개' : '') + ' 들으면 2교시 완료! (' +
             d.p2.words.length + '/' + wordGoal + (band === 'elem' ? ' · 문장 ' + Math.min(1, d.p2.sents.length) + '/1' : '') + ')</p>') +
       '</div>';
   }
@@ -1452,6 +1465,7 @@
     const act = el.dataset.act;
     if (act === 'enter') { location.hash = '#/class/' + el.dataset.lang; return true; }
     if (act === 'open-profile') { renderProfileModal(); openModal('profileModal'); return true; }
+    if (act === 'help') { openModal('helpModal'); return true; }
     if (act === 'toggle-band' || act === 'set-band') {
       const to = act === 'toggle-band' ? (bandOf() === 'pre' ? 'elem' : 'pre') : el.dataset.band;
       kid().band = to;
@@ -1569,8 +1583,8 @@
       if (location.hash === '#/class/' + el.dataset.lang) paint(); else location.hash = '#/class/' + el.dataset.lang;
       return true;
     }
-    if (act === 'snacklang') { SESSION.snack.lang = el.dataset.lang; paint(); return true; }
-    if (act === 'snackitem') { SESSION.snack.item = el.dataset.id; paint(); return true; }
+    if (act === 'snacklang') { ensureSession(); SESSION.snack.lang = el.dataset.lang; paint(); return true; }
+    if (act === 'snackitem') { ensureSession(); SESSION.snack.item = el.dataset.id; paint(); return true; }
     if (act === 'order') {
       const it = D.snacks.filter(s => s.id === SESSION.snack.item)[0];
       const lang = SESSION.snack.lang;
@@ -1588,7 +1602,7 @@
       toast(it.emoji + ' ' + it.kr + ' 주문 성공!');
       return true;
     }
-    if (act === 'radiolang') { SESSION.radio.lang = el.dataset.lang; SESSION.radio.idx = 0; stopSpeak(); SESSION.radio.playing = false; paint(); return true; }
+    if (act === 'radiolang') { ensureSession(); SESSION.radio.lang = el.dataset.lang; SESSION.radio.idx = 0; stopSpeak(); SESSION.radio.playing = false; paint(); return true; }
     if (act === 'radio-play') {
       if (SESSION.radio.playing) { SESSION.radio.playing = false; stopSpeak(); paintRadioLight(); }
       else radioPlay();
@@ -1598,8 +1612,9 @@
     if (act === 'radio-prev') { stopSpeak(); SESSION.radio.playing = false; SESSION.radio.idx = Math.max(0, SESSION.radio.idx - 1); paint(); return true; }
     if (act === 'radio-go') { stopSpeak(); SESSION.radio.playing = false; SESSION.radio.idx = Number(el.dataset.i); paint(); radioPlay(); return true; }
     if (act === 'radio-auto') { SESSION.radio.auto = !SESSION.radio.auto; paint(); return true; }
-    if (act === 'placelang') { SESSION.place = { lang: el.dataset.lang, step: 0, score: 0 }; paint(); return true; }
+    if (act === 'placelang') { ensureSession(); SESSION.place = { lang: el.dataset.lang, step: 0, score: 0 }; paint(); return true; }
     if (act === 'place-answer') {
+      ensureSession();
       const p = SESSION.place, qs = D.placement[p.lang];
       if (qs[p.step].ans === Number(el.dataset.i)) p.score++;
       p.step++;
