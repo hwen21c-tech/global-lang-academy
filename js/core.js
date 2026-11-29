@@ -60,6 +60,7 @@ window.G = (function () {
   }
   const DEFAULT = () => ({
     v: 3,
+    course: 'step',
     active: 'first',
     kids: {
       first: blankKid('first', '첫째', '🦁'),
@@ -76,6 +77,7 @@ window.G = (function () {
       const p = JSON.parse(raw);
       if (!p || typeof p !== 'object') return base;
       if (p.active && (base.kids[p.active] || (p.kids && p.kids[p.active]))) base.active = p.active;
+      if (p.course === 'speed' || p.course === 'step') base.course = p.course;
       Object.keys(p.kids || {}).forEach(id => {
         const src = p.kids[id];
         if (!src || typeof src !== 'object') return;
@@ -134,15 +136,41 @@ window.G = (function () {
   /* ------------------------------------------------------------ 단원 */
   const unitById = (lang, id) => (LANGS[lang] ? LANGS[lang].units.filter(u => u.id === id)[0] : null) || null;
   const doneList = (k, lang) => (k.done[lang] || (k.done[lang] = []));
+  const stepUnits = lang => LANGS[lang].units.filter(u => !u.spd);
   const nextUnit = lang => {
     const dn = doneList(kid(), lang);
-    return LANGS[lang].units.filter(u => dn.indexOf(u.id) < 0)[0] || LANGS[lang].units[0];
+    const list = stepUnits(lang);
+    return list.filter(u => dn.indexOf(u.id) < 0)[0] || list[0];
   };
   const progOf = (k, lang) => {
-    const t = LANGS[lang].units.length;
-    const n = doneList(k, lang).length;
+    const list = stepUnits(lang);
+    const t = list.length;
+    const dn = doneList(k, lang);
+    const n = list.filter(u => dn.indexOf(u.id) >= 0).length;
     return { done: n, total: t, pct: Math.round(n / t * 100) };
   };
+
+  /* ------------------------------------------------------------ 코스(차근차근/스피드) */
+  const course = () => (S.course === 'speed' ? 'speed' : 'step');
+  function setCourse(c) { S.course = c === 'speed' ? 'speed' : 'step'; save(); }
+  const speedMeta = lang => (D.speed && D.speed[lang]) || null;
+  const speedUnits = lang => LANGS[lang].units.filter(u => u.spd);
+  const speedDay = (lang, d) => speedUnits(lang).filter(u => u.day === d)[0] || null;
+  function speedDone(k, lang) {
+    const dn = doneList(k, lang);
+    const list = speedUnits(lang);
+    return { done: list.filter(u => dn.indexOf(u.id) >= 0).length, total: list.length };
+  }
+  function nextSpeedUnit(lang) {
+    const dn = doneList(kid(), lang);
+    const list = speedUnits(lang);
+    return list.filter(u => dn.indexOf(u.id) < 0)[0] || null;
+  }
+  function speedNext(lang, unitId) {
+    const list = speedUnits(lang);
+    const i = list.map(u => u.id).indexOf(unitId);
+    return i >= 0 && list[i + 1] ? list[i + 1] : null;
+  }
   const traceText = u => {
     const g = String(u.glyph || '');
     return g.length > 6 ? g.split(/\s+/)[0] : g;
@@ -212,6 +240,7 @@ window.G = (function () {
   function zhWord(u) {
     const t = String(u.word || '');
     if (/[\u4E00-\u9FFF]/.test(t)) return t;
+    if (u.wordCh) return u.wordCh;
     const p = parseExtra('zh', (u.extras || [])[0]);
     return p.w || t;
   }
@@ -310,7 +339,39 @@ window.G = (function () {
   }
 
   /* ------------------------------------------------------------ 그림책 */
+  function speedUnitBook(lang, u) {
+    const sounds = String(u.title || '').replace(/^Day \d+ · /, '');
+    const reads = (u.read || []).slice(0, 4);
+    let panels;
+    if (lang === 'ja') {
+      panels = [
+        { em: '🔤', s: 'きょうは「' + sounds + '」。', ko: '오늘은 ' + sounds + '를 배워요.' },
+        { em: '👂', s: 'こえに だして よみます。', ko: '소리 내어 읽어요.' },
+        { em: '📖', s: u.sent, ko: u.sentKo },
+        { em: '⭐', s: 'よめた！', ko: '읽었어요!' }
+      ];
+    } else if (lang === 'zh') {
+      panels = [
+        { em: '🔤', s: '今天学 ' + sounds + '。', ko: '오늘은 ' + sounds + '를 배워요.' },
+        { em: '👂', s: '请跟我读。', ko: '따라 읽어 보세요.' },
+        { em: '📖', s: u.sent, ko: u.sentKo },
+        { em: '⭐', s: '我会读了！', ko: '나는 읽을 수 있어요!' }
+      ];
+    } else {
+      panels = [
+        { em: '🔤', s: 'Day ' + u.day + ': ' + reads.join(', ') + '.', ko: 'Day ' + u.day + ' — ' + reads.join(', ') + '를 읽어요.' },
+        { em: '👂', s: 'Listen and say: ' + sounds + '.', ko: '듣고 따라 말해요: ' + sounds + '.' },
+        { em: '📖', s: u.sent, ko: u.sentKo },
+        { em: '⭐', s: 'I can read it!', ko: '나는 읽을 수 있어요!' }
+      ];
+    }
+    const out = { id: 'u:' + lang + ':' + u.id, lang: lang, title: u.title, sub: '⚡ ' + sounds, cover: '⚡', unitId: u.id, panels: panels };
+    if (window.SCN) panels.forEach((p, i) => { p.scene = window.SCN.forWord({ em: p.em, ko: p.ko, i: i }); });
+    return out;
+  }
+
   function makeUnitBook(lang, u) {
+    if (u.spd) return speedUnitBook(lang, u);
     const w = wordPack(lang, u, 'elem');
     const w0 = w[0], w1 = w[1] || w[0], w2 = w[2] || w[1] || w[0];
     let panels;
@@ -339,7 +400,11 @@ window.G = (function () {
         { em: '😊', s: 'I like the ' + w0.w + '!', ko: '나는 ' + josa(w0.ko, '을', '를') + ' 좋아해요!' }
       ];
     }
-    return { id: 'u:' + lang + ':' + u.id, lang: lang, title: u.title, sub: u.word + ' · ' + cleanKo(u.wordKo), cover: w0.emoji || '📖', unitId: u.id, panels: panels };
+    const out = { id: 'u:' + lang + ':' + u.id, lang: lang, title: u.title, sub: u.word + ' · ' + cleanKo(u.wordKo), cover: w0.emoji || '📖', unitId: u.id, panels: panels };
+    if (window.SCN) {
+      panels.forEach((p, i) => { p.scene = window.SCN.forWord({ em: p.em, ko: p.ko, i: i }); });
+    }
+    return out;
   }
   function themeBooks(lang) { return (D.themeBooks || []).filter(b => !lang || b.lang === lang); }
   function bookById(id) {
@@ -560,7 +625,8 @@ window.G = (function () {
     kid, bandOf, blankKid, DEFAULT, load, save,
     pad, dkey, today, addDays, shortDate, WEEKDAY, dateLabel, weekStartKey, monthPrefix,
     stampsOf, stampsToday,
-    unitById, doneList, nextUnit, progOf, traceText,
+    unitById, doneList, nextUnit, progOf, traceText, stepUnits,
+    course, setCourse, speedMeta, speedUnits, speedDay, speedDone, nextSpeedUnit, speedNext,
     cleanKo, parseExtra, emojiFor, wordPack, sentencePack, tokenize, frameSentence, zhWord, josa, aW,
     INTERVALS, recordLearned, recordWrong, learnedYesterday, dueItems, markReview,
     missionFor, makeUnitBook, themeBooks, bookById,

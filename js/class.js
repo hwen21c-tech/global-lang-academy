@@ -332,6 +332,10 @@ window.C = (function () {
     const L = LANGS[SESSION.lang], t = D.teachers[SESSION.lang], u = unit(), b = BANDS[bandOf()];
     const idx = L.units.indexOf(u) + 1;
     const note = G.voiceNote(SESSION.lang);
+    const meta = G.speedMeta(SESSION.lang);
+    const where = u.spd && meta
+      ? '⚡ 스피드 Day ' + u.day + ' / ' + meta.total + ' · ' + esc(u.title.replace(/^Day \d+ · /, ''))
+      : esc(u.title) + ' · ' + idx + '/' + L.units.length + '단원';
     let inner = '';
     if (SESSION.period === 1) inner = period1HTML();
     else if (SESSION.period === 2) inner = period2HTML();
@@ -339,8 +343,8 @@ window.C = (function () {
     else inner = period4HTML();
     return '' +
       '<div class="class-head">' +
-        '<a class="back-btn" href="#/lobby">← 로비</a>' +
-        '<div class="who"><b>' + flag(L.key) + ' ' + t.room + ' · ' + esc(t.name) + '</b><span>' + esc(u.title) + ' · ' + idx + '/' + L.units.length + '단원</span></div>' +
+        '<a class="back-btn" href="' + (u.spd ? '#/speed/' + SESSION.lang : '#/lobby') + '">← ' + (u.spd ? '스피드' : '로비') + '</a>' +
+        '<div class="who"><b>' + flag(L.key) + ' ' + t.room + ' · ' + esc(t.name) + '</b><span>' + where + '</span></div>' +
         '<button class="pill" data-act="toggle-band" type="button">' + b.emoji + ' ' + b.name + '</button>' +
       '</div>' +
       periodRail() +
@@ -965,6 +969,7 @@ window.C = (function () {
     const L = LANGS[lang], t = D.teachers[lang];
     const k = kid();
     const m = k.mission;
+    const nextSpd = u.spd ? G.speedNext(lang, u.id) : null;
     const page = document.getElementById('stampCard');
     page.innerHTML = '' +
       '<h2>' + (fresh ? '🎉 오늘의 도장 쾅!' : '🎉 복습 도장!') + '</h2>' +
@@ -986,6 +991,9 @@ window.C = (function () {
           ? '<button class="coin-badge" data-act="claim" type="button">🪙 아빠에게 ' + COIN + '코인 받기</button>'
           : '<span class="coin-badge">이미 오늘 도장을 받았어요 · 내일 또!</span>') +
       '</div>' +
+      (nextSpd
+        ? '<div class="row" style="margin:0 0 10px"><button class="btn primary wide" data-act="next-speed" data-lang="' + lang + '" data-unit="' + esc(nextSpd.id) + '" type="button">⚡ 다음 Day ' + nextSpd.day + ' 바로 시작 →</button></div>'
+        : (u.spd ? '<div class="feedback ok" style="margin-bottom:10px">🎉 ' + esc(G.speedMeta(lang) ? G.speedMeta(lang).title : '스피드 코스') + ' 완주!</div>' : '')) +
       '<div class="row">' +
         '<a class="btn wide" href="#/passport" data-close="stampModal">🛂 여권 보기</a>' +
         '<a class="btn primary wide" href="#/lobby" data-close="stampModal">로비로</a>' +
@@ -1207,6 +1215,14 @@ window.C = (function () {
       if (!periodDone(3)) { G.toast('3교시 퀴즈와 짝 맞추기를 먼저 마쳐요'); return true; }
       if (d.p4.rp.length < 3) { G.toast('롤플레이 3턴을 먼저 마쳐요'); return true; }
       finishLesson();
+      return true;
+    }
+    if (act === 'next-speed') {
+      const lang = el.dataset.lang || SESSION.lang;
+      const id = el.dataset.unit;
+      G.closeModal('stampModal');
+      SESSION = null;
+      location.hash = '#/class/' + lang + '/' + id;
       return true;
     }
     if (act === 'claim') {

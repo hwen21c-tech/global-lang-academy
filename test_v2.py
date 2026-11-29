@@ -131,9 +131,11 @@ def run(p):
     print('1-2) 단원 탭 (기본 접힘 · Level/주차 아코디언)')
     page.click('#tabbar a[data-tab="curriculum"]')
     page.wait_for_timeout(450)
-    counts = page.evaluate("() => window.G.LKEYS.map(k => [k, window.G.LANGS[k].units.length])")
-    print('  units:', counts, 'total', sum(c[1] for c in counts))
-    assert sum(c[1] for c in counts) == 131
+    counts = page.evaluate("() => window.G.LKEYS.map(k => [k, window.G.stepUnits(k).length])")
+    speed = page.evaluate("() => window.G.LKEYS.map(k => window.G.speedUnits(k).length)")
+    print('  step units:', counts, 'total', sum(c[1] for c in counts), '/ speed', speed)
+    assert sum(c[1] for c in counts) == 131, '차근차근 131단원 보존 실패'
+    assert speed == [12, 10, 10], speed
     assert page.locator('.sec.open').count() == 0, '단원 폴더가 기본으로 열려 있음'
     page.locator('.sec-head').nth(0).click()
     page.wait_for_timeout(350)

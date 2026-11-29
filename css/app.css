@@ -1006,3 +1006,135 @@ body.class-mode .view { padding-bottom: 28px; }
 .pk-line { display: flex; gap: 8px; font-size: 10.5px; }
 .pk-line span { color: var(--ink-soft); min-width: 58px; font-weight: 700; }
 .pk-line b { font-weight: 800; }
+
+/* =====================================================================
+   3차 확장 — ⚡ 2주 스피드 코스 · 📖 SVG 동화 삽화 그림책
+   ===================================================================== */
+
+/* ---------- 코스 전환 세그먼트 ---------- */
+.course-seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  padding: 4px; margin-bottom: 10px;
+  background: var(--paper-2); border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.course-seg button {
+  min-height: 38px; border-radius: 11px; font-size: 12.5px; font-weight: 900;
+  color: var(--ink-soft); padding: 0 6px; white-space: nowrap;
+}
+.course-seg button.on {
+  background: var(--card); color: var(--ink);
+  box-shadow: 0 3px 10px -6px rgba(94,70,40,.5); border: 1px solid var(--line);
+}
+.course-seg button.on:nth-child(2) { background: linear-gradient(140deg, #FFF3DA, #FFE7C4); }
+.course-seg button.on:first-child { background: #FFFDF8; }
+@media (max-width: 359px) { .course-seg button { font-size: 11px; } }
+
+/* ---------- 로비 스피드 보드 ---------- */
+.speed-hero {
+  border-radius: 20px; padding: 12px;
+  background: linear-gradient(150deg, #FFF6E2 0%, #FFEBD2 60%, #FDE4E0 100%);
+  border: 1px solid rgba(180,140,90,.24); box-shadow: var(--shadow);
+}
+.sp-title { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+.sp-title .badge {
+  width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center;
+  border-radius: 12px; background: #fff; font-size: 18px; box-shadow: 0 4px 10px -6px rgba(94,70,40,.5);
+}
+.sp-title b { display: block; font-size: 14.5px; font-weight: 900; }
+.sp-title span { font-size: 10.5px; color: var(--ink-soft); font-weight: 700; }
+.sp-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 9px; border-radius: 14px; background: rgba(255,255,255,.72);
+  border: 1px solid rgba(180,140,90,.18); margin-bottom: 6px;
+}
+.sp-row:last-of-type { margin-bottom: 0; }
+.sp-fl .flag svg { width: 24px; height: 16px; }
+.sp-main { flex: 1; min-width: 0; }
+.sp-main b { display: block; font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-main > span { display: block; font-size: 10px; color: var(--ink-soft); font-weight: 700; margin-bottom: 3px; }
+.mini-bar { height: 5px; border-radius: 999px; background: rgba(120,96,66,.14); overflow: hidden; }
+.mini-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .4s ease; }
+.sp-row .sp-go { flex: 0 0 auto; min-height: 32px; padding: 0 10px; font-size: 11.5px; border-radius: 10px; }
+
+/* ---------- 스피드 코스 Day 목록 ---------- */
+.speed-card {
+  border-radius: 20px; padding: 13px;
+  background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow);
+  --spc: var(--accent);
+}
+.spc-head b { display: block; font-size: 14.5px; font-weight: 900; }
+.spc-head span { font-size: 10.5px; color: var(--ink-soft); font-weight: 700; }
+.sp-progress { display: flex; align-items: center; gap: 8px; margin: 9px 0 10px; }
+.sp-progress > span { font-size: 10.5px; font-weight: 900; color: var(--ink-soft); white-space: nowrap; }
+.sp-progress .bar { flex: 1; }
+.sp-progress > b { font-size: 10.5px; font-weight: 900; color: var(--spc); }
+.sp-cta { background: var(--spc); border-color: transparent; color: #FFF8EE; }
+.day-list { display: grid; gap: 5px; margin-top: 10px; }
+.day-row {
+  display: flex; align-items: center; gap: 9px; text-align: left;
+  padding: 8px 9px; border-radius: 13px;
+  background: #FFFDF8; border: 1px solid var(--line);
+  transition: transform .1s ease;
+}
+.day-row:active { transform: scale(.99); }
+.day-row .dnum {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 10px;
+  display: grid; place-items: center; font-size: 10.5px; font-weight: 900;
+  background: var(--paper-2); color: var(--ink-soft);
+}
+.day-row .dmain { flex: 1; min-width: 0; }
+.day-row .dmain b {
+  display: block; font-size: 12.5px; font-weight: 900;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.day-row .dmain > span {
+  display: block; font-size: 10px; color: var(--ink-soft);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.day-row .dgo { flex: 0 0 auto; font-size: 11px; font-weight: 900; color: var(--spc); }
+.day-row.ok { background: #F3FBF5; border-color: #C8E6D2; }
+.day-row.ok .dnum { background: var(--good); color: #fff; }
+.day-row.boss { background: linear-gradient(140deg, #FFF6DF, #FFEBC9); border-color: #EBD49B; }
+.day-row.boss .dnum { background: #E5A32C; color: #fff; }
+
+/* ---------- 그림책 서가 (SVG 표지 · 단계 필터) ---------- */
+.stage-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 4px; }
+.stage-chip {
+  padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  background: var(--card); border: 1px solid var(--line); color: var(--ink-soft);
+  white-space: nowrap;
+}
+.stage-chip b { font-weight: 900; color: var(--ink-mute); margin-left: 2px; }
+.stage-chip.on { background: var(--ink); color: #FFF8EE; border-color: transparent; }
+.stage-chip.on b { color: #FFE9C4; }
+.stage-tag {
+  display: inline-block; margin-top: 2px; font-style: normal;
+  font-size: 9px; font-weight: 800; color: var(--ink-mute);
+  background: var(--paper-2); border-radius: 6px; padding: 1px 5px; width: fit-content;
+}
+.book-card { grid-template-columns: 56px 1fr; }
+.book-cover { width: 56px; height: 64px; overflow: hidden; padding: 0; }
+.book-cover.art { background: none; border: 1px solid var(--line); }
+.book-cover svg { width: 100%; height: 100%; display: block; }
+@media (max-width: 359px) {
+  .book-card { grid-template-columns: 48px 1fr; }
+  .book-cover { width: 48px; height: 56px; }
+}
+
+/* ---------- 그림책 리더 (삽화 + 문장) ---------- */
+.read-panel.art {
+  padding: 0; background: #FFFDF8; border: 2px solid #EADFC8;
+  overflow: hidden; border-radius: 16px; line-height: 0;
+}
+.read-panel.art svg { width: 100%; height: auto; display: block; }
+.read-text { padding: 11px 6px 0; text-align: center; }
+.read-text .line { font-size: 18.5px; font-weight: 900; word-break: keep-all; line-height: 1.45; }
+.read-text .ko { margin-top: 5px; font-size: 12px; color: var(--ink-soft); }
+.book-keys { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
+.book-keys .kicker { font-size: 10.5px; font-weight: 900; color: var(--ink-soft); margin-bottom: 6px; }
+.book-keys .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.book-keys .wchip { font-size: 11.5px; padding: 6px 10px; }
+
+/* 삽화는 화면 폭에 맞춰 부드럽게 */
+.scene-svg { display: block; }

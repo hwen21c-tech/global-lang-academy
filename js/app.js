@@ -34,7 +34,10 @@
 
     if (name === 'class') {
       const lang = G.LANGS[parts[1]] ? parts[1] : 'en';
-      if (!C.SESSION || C.SESSION.lang !== lang) C.startClass(lang);
+      const wantUnit = parts[2] ? decodeURIComponent(parts.slice(2).join('/')) : null;
+      const unitMiss = wantUnit && (!C.SESSION || C.SESSION.lang !== lang || C.SESSION.unitId !== wantUnit);
+      if (unitMiss) C.startClass(lang, wantUnit);
+      else if (!C.SESSION || C.SESSION.lang !== lang) C.startClass(lang);
       document.body.classList.add('class-mode');
       setTab('');
       view.innerHTML = C.renderClass();
@@ -54,6 +57,7 @@
     LAST = name;
 
     if (name === 'curriculum') { setTab('curriculum'); view.innerHTML = V.renderCurriculum(parts[1]); }
+    else if (name === 'speed') { setTab(''); view.innerHTML = V.renderSpeed(parts[1]); }
     else if (name === 'phonics') { setTab('phonics'); view.innerHTML = V.renderPhonics(); V.afterPaint(); }
     else if (name === 'books') {
       setTab('books');

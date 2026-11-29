@@ -20,8 +20,73 @@ window.V = (function () {
   const RV = { i: 0, qs: [], score: 0, done: false, tries: 0 };
   const RADIO = { lang: 'all', idx: 0, playing: false, auto: true };
   const MISSION_LANG = { v: 'en' };
+  const BOOKS = { stage: 0 };
   let PASS_OPEN = false;
   const repaint = o => window.APP.paint(o);
+
+  /* ================================================================ 코스 전환 */
+  function courseSwitch(where) {
+    const c = G.course();
+    return '<div class="course-seg" role="tablist" aria-label="수업 코스">' +
+      '<button class="' + (c === 'step' ? 'on' : '') + '" data-act="course" data-c="step" type="button">🐢 차근차근 코스</button>' +
+      '<button class="' + (c === 'speed' ? 'on' : '') + '" data-act="course" data-c="speed" type="button">⚡ 2주 스피드 코스</button>' +
+    '</div>';
+  }
+
+  function speedBoard() {
+    const rows = LKEYS.map(lang => {
+      const meta = G.speedMeta(lang);
+      if (!meta) return '';
+      const p = G.speedDone(G.kid(), lang);
+      const nu = G.nextSpeedUnit(lang);
+      const pct = p.total ? Math.round(p.done / p.total * 100) : 0;
+      const day = nu ? nu.day : p.total;
+      return '<div class="sp-row">' +
+        '<span class="sp-fl">' + flag(lang) + '</span>' +
+        '<div class="sp-main">' +
+          '<b>' + LANGS[lang].name + ' · ' + meta.title + '</b>' +
+          '<span>' + p.done + ' / ' + p.total + '일 · ' + (nu ? '다음 Day ' + day : '완주! 🎉') + '</span>' +
+          '<div class="mini-bar"><i style="width:' + pct + '%;background:' + meta.color + '"></i></div>' +
+        '</div>' +
+        '<button class="btn sm primary sp-go" data-act="sp-go" data-lang="' + lang + '"' + (nu ? '' : ' disabled') + ' type="button">' +
+          (nu ? 'Day ' + day + ' ▶' : '완주 ✓') + '</button>' +
+      '</div>';
+    }).join('');
+    return '<div class="speed-hero">' +
+      '<div class="sp-title"><span class="badge">⚡</span><div><b>2주 스피드 완성 코스</b>' +
+        '<span>영어 12일 · 일본어 10일 · 중국어 10일 — 하루 한 회차, 4교시 그대로</span></div></div>' +
+      rows +
+      '<div class="row" style="margin-top:8px">' +
+        '<a class="btn sm ghost wide" href="#/speed/' + (G.speedMeta('en') ? 'en' : 'en') + '">날짜별 전체 보기 →</a>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function speedListHTML(lang) {
+    const meta = G.speedMeta(lang);
+    if (!meta) return '<div class="empty-note">스피드 코스가 없어요.</div>';
+    const k = G.kid(), dn = G.doneList(k, lang);
+    const p = G.speedDone(k, lang);
+    const pct = p.total ? Math.round(p.done / p.total * 100) : 0;
+    const nu = G.nextSpeedUnit(lang);
+    return '<div class="speed-card" style="--spc:' + meta.color + '">' +
+      '<div class="spc-head"><b>' + flag(lang) + ' ' + esc(meta.title) + '</b><span>' + esc(meta.sub) + '</span></div>' +
+      '<p class="tiny muted" style="margin-top:4px">' + esc(meta.why) + '</p>' +
+      '<div class="sp-progress"><span>' + p.done + ' / ' + p.total + '일</span><div class="bar"><i style="width:' + pct + '%;background:' + meta.color + '"></i></div><b>' + pct + '%</b></div>' +
+      (nu ? '<button class="btn primary wide sp-cta" data-act="sp-go" data-lang="' + lang + '" type="button">⚡ ' + (dn.length ? '이어서 ' : '시작 ') + 'Day ' + nu.day + ' · ' + esc(nu.title.replace(/^Day \d+ · /, '')) + ' ▶</button>' : '<div class="feedback ok">🎉 ' + meta.total + '일 완주! 파닉스 마스터!</div>') +
+      '<div class="day-list">' + meta.days.map(day => {
+        const u = G.speedDay(lang, day.d);
+        const ok = u && dn.indexOf(u.id) >= 0;
+        return '<button class="day-row' + (ok ? ' ok' : '') + (day.boss ? ' boss' : '') + '" data-act="sp-go" data-lang="' + lang + '" data-unit="' + esc(u ? u.id : '') + '" type="button">' +
+          '<span class="dnum">' + (ok ? '✓' : 'D' + day.d) + '</span>' +
+          '<span class="dmain"><b>' + (day.boss ? '👑 ' : '') + esc(day.sounds.join(' · ')) + '</b>' +
+            '<span>바로 읽기 · ' + esc(day.read.join(', ')) + '</span></span>' +
+          '<span class="dgo">' + (ok ? '다시' : '▶') + '</span>' +
+        '</button>';
+      }).join('') + '</div>' +
+      '<p class="tiny muted" style="margin-top:8px">스피드 회차도 1~4교시(인사 → 음가·낱말·문장 → 따라쓰기·퀴즈·짝맞추기 → 롤플레이·도장)로 똑같이 완주해요. 진도·도장은 차근차근 코스와 따로 쌓여요.</p>' +
+    '</div>';
+  }
 
   /* ================================================================ 로비 */
   function renderLobby() {
@@ -48,6 +113,10 @@ window.V = (function () {
           '<div class="hero-stat"><b>' + pending + '</b><span>받을 코인 🪙</span></div>' +
         '</div>' +
       '</section>' +
+
+      '<div class="section-title"><h2>수업 코스</h2><span class="hint">오늘은 어떤 속도로?</span></div>' +
+      courseSwitch('lobby') +
+      (G.course() === 'speed' ? speedBoard() : '') +
 
       /* 프로필 3명 */
       '<div class="section-title"><h2>오늘 등원한 친구</h2><span class="hint">눌러서 가방 바꾸기</span></div>' +
@@ -153,9 +222,37 @@ window.V = (function () {
   }
 
   /* ================================================================ 단원 */
+  function speedLangTabs(lang) {
+    return '<div class="lang-tabs">' + LKEYS.map(lk => {
+      const sp = G.speedDone(G.kid(), lk);
+      return '<button class="' + (lk === lang ? 'on' : '') + '" data-act="curl-sp" data-lang="' + lk + '" type="button">' + flag(lk) + ' ' + LANGS[lk].name + ' ' + sp.done + '/' + sp.total + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function renderSpeed(langArg) {
+    const lang = LANGS[langArg] ? langArg : (LANGS[CUR.lang] ? CUR.lang : 'en');
+    CUR.lang = lang;
+    return '' +
+      '<div class="page-head"><div><h1>⚡ 스피드 코스</h1><div class="sub">영어 12일 · 일본어 10일 · 중국어 10일 · 하루 한 회차 4교시</div></div>' +
+      '<a class="back-btn" href="#/lobby">← 로비</a></div>' +
+      courseSwitch('speed') +
+      speedLangTabs(lang) +
+      speedListHTML(lang);
+  }
+
   function renderCurriculum(langArg) {
     const lang = LANGS[langArg] ? langArg : CUR.lang;
     CUR.lang = lang;
+    if (G.course() === 'speed') {
+      const t = D.teachers[lang], k = G.kid();
+      const step = G.progOf(k, lang), sp = G.speedDone(k, lang);
+      return '' +
+        '<div class="page-head"><div><h1>📚 단원</h1><div class="sub">⚡ 스피드 코스 · ' + esc(t.room) + ' · ' + sp.done + '/' + sp.total + '일 (차근차근 ' + step.done + '/' + step.total + '단원도 그대로 남아 있어요)</div></div></div>' +
+        courseSwitch('curriculum') +
+        speedLangTabs(lang) +
+        speedListHTML(lang);
+    }
+
     const L = LANGS[lang], k = G.kid(), t = D.teachers[lang];
     const q = CUR.q || '';
     const lower = q.trim().toLowerCase();
@@ -244,10 +341,14 @@ window.V = (function () {
   /* ================================================================ 파닉스·음가 */
   function renderPhonics() {
     const lang = PH.lang;
-    return '' +
+    const head = '' +
       '<div class="page-head"><div><h1>🔤 파닉스·음가</h1><div class="sub">영·일·중 기초 음가 무한 반복 연습실</div></div></div>' +
       '<div class="lang-tabs">' + LKEYS.map(l =>
-        '<button class="' + (l === lang ? 'on' : '') + '" data-act="ph-lang" data-lang="' + l + '" type="button">' + flag(l) + ' ' + LANGS[l].name + '</button>').join('') + '</div>' +
+        '<button class="' + (l === lang ? 'on' : '') + '" data-act="ph-lang" data-lang="' + l + '" type="button">' + flag(l) + ' ' + LANGS[l].name + '</button>').join('') + '</div>';
+    if (G.course() === 'speed') {
+      return head + courseSwitch('phonics') + speedListHTML(lang);
+    }
+    return head + courseSwitch('phonics') +
       (lang === 'en' ? phonicsEN() : lang === 'ja' ? phonicsJA() : phonicsZH());
   }
 
@@ -521,18 +622,29 @@ window.V = (function () {
     const k = G.kid();
     const nt = G.nextUnit(lang);
     const todayBook = G.makeUnitBook(lang, nt);
-    const themes = G.themeBooks(lang);
+    const stories = G.themeBooks(lang);
+    const stage = BOOKS.stage || 0;
+    const shown = stage ? stories.filter(b => b.stage === stage) : stories;
     const dn = G.doneList(k, lang);
     const mine = G.LANGS[lang].units.filter(u => dn.indexOf(u.id) >= 0).slice(-10).reverse();
     const readN = (k.booksRead || []).length;
+    const stages = D.bookStages || [];
+    const groups = stage ? [{ id: stage, name: (stages.filter(s => s.id === stage)[0] || {}).name, list: shown }]
+      : [1, 2, 3].map(n => ({ id: n, name: (stages.filter(s => s.id === n)[0] || {}).name, list: stories.filter(b => b.stage === n) }));
     return '' +
-      '<div class="page-head"><div><h1>📖 그림책</h1><div class="sub">배운 낱말이 들어간 4컷 짧은 책 · ' + readN + '권 읽음</div></div></div>' +
+      '<div class="page-head"><div><h1>📖 그림책</h1><div class="sub">직접 그린 SVG 동화 삽화 · ' + stories.length + '권 (+배운 낱말 그림책) · ' + readN + '권 읽음</div></div></div>' +
       '<div class="lang-tabs">' + LKEYS.map(l =>
-        '<button class="' + (l === lang ? 'on' : '') + '" data-act="book-lang" data-lang="' + l + '" type="button">' + flag(l) + ' ' + LANGS[l].name + '</button>').join('') + '</div>' +
-      '<div class="section-title" style="margin-top:6px"><h2>오늘의 그림책</h2><span class="hint">' + esc(nt.title) + '</span></div>' +
+        '<button class="' + (l === lang ? 'on' : '') + '" data-act="book-lang" data-lang="' + l + '" type="button">' + flag(l) + ' ' + LANGS[l].name + ' ' + G.themeBooks(l).length + '권</button>').join('') + '</div>' +
+      '<div class="stage-chips">' + stages.map(s => {
+        const n = s.id ? stories.filter(b => b.stage === s.id).length : stories.length;
+        return '<button class="stage-chip' + (stage === s.id ? ' on' : '') + '" data-act="book-stage" data-stage="' + s.id + '" type="button">' + s.emoji + ' ' + esc(s.name) + ' <b>' + n + '</b></button>';
+      }).join('') + '</div>' +
+      '<div class="section-title" style="margin-top:8px"><h2>오늘의 낱말 그림책</h2><span class="hint">' + esc(nt.title) + '</span></div>' +
       bookCover(todayBook, (k.booksRead || []).indexOf(todayBook.id) >= 0) +
-      '<div class="section-title"><h2>테마 그림책</h2><span class="hint">' + themes.length + '권</span></div>' +
-      '<div class="book-shelf">' + themes.map(b => bookCover(b, (k.booksRead || []).indexOf(b.id) >= 0)).join('') + '</div>' +
+      groups.map(g => g.list.length ? (
+        '<div class="section-title"><h2>' + esc(g.name) + '</h2><span class="hint">' + g.list.length + '권</span></div>' +
+        '<div class="book-shelf">' + g.list.map(b => bookCover(b, (k.booksRead || []).indexOf(b.id) >= 0)).join('') + '</div>'
+      ) : '').join('') +
       '<div class="section-title"><h2>배운 단어 그림책</h2><span class="hint">' + mine.length + '권</span></div>' +
       (mine.length
         ? '<div class="book-shelf">' + mine.map(u => bookCover(G.makeUnitBook(lang, u), (k.booksRead || []).indexOf('u:' + lang + ':' + u.id) >= 0)).join('') + '</div>'
@@ -540,25 +652,30 @@ window.V = (function () {
   }
 
   function bookCover(b, read) {
+    const sc = window.SCN && b.panels && b.panels[0] && b.panels[0].scene ? window.SCN.cover(b.panels[0].scene) : null;
     return '<button class="book-card" data-act="book-open" data-id="' + esc(b.id) + '" type="button">' +
-      '<span class="book-cover">' + (b.cover || '📖') + '</span>' +
-      '<span class="book-nm"><b>' + esc(b.title) + '</b><i>' + esc(b.sub || '') + '</i></span>' +
-      (read ? '<span class="read-ok">✓</span>' : '<span class="read-todo">읽기</span>') +
+      '<span class="book-cover' + (sc ? ' art' : '') + '">' + (sc || (b.cover || '📖')) + '</span>' +
+      '<span class="book-nm"><b>' + esc(b.title) + '</b><i>' + esc(b.sub || '') + '</i>' +
+        (b.stageName ? '<em class="stage-tag">' + esc(b.stageName) + '</em>' : '') + '</span>' +
+      (read ? '<span class="read-ok">✓ 읽었어요</span>' : '<span class="read-todo">읽기 ▶</span>') +
     '</button>';
   }
 
   function renderReader(b) {
     BOOK.id = b.id;
+    if (BOOK.lastId !== b.id) { BOOK.lastId = b.id; BOOK.panel = 0; }
     if (!BOOK.heard[b.id]) BOOK.heard[b.id] = {};
     const i = Math.min(BOOK.panel, b.panels.length - 1);
     const p = b.panels[i];
     const heard = BOOK.heard[b.id][i];
+    const art = p.scene && window.SCN ? window.SCN.scene(p.scene) : '<div class="em">' + p.em + '</div>';
     return '' +
-      '<div class="page-head"><div><h1>📖 ' + esc(b.title) + '</h1><div class="sub">' + flag(b.lang) + ' ' + esc(b.sub || '') + ' · ' + (i + 1) + '/' + b.panels.length + '컷</div></div>' +
+      '<div class="page-head"><div><h1>📖 ' + esc(b.title) + '</h1><div class="sub">' + flag(b.lang) + ' ' + esc(b.sub || '') +
+        (b.stageName ? ' · ' + esc(b.stageName) : '') + ' · ' + (i + 1) + '/' + b.panels.length + '컷</div></div>' +
       '<button class="back-btn" data-act="book-close" type="button">← 서가</button></div>' +
       '<div class="reader">' +
-        '<div class="read-panel">' +
-          '<div class="em">' + p.em + '</div>' +
+        '<div class="read-panel art">' + art + '</div>' +
+        '<div class="read-text">' +
           '<div class="line">' + esc(p.s) + '</div>' +
           '<div class="ko">' + esc(p.ko) + '</div>' +
         '</div>' +
@@ -568,13 +685,17 @@ window.V = (function () {
           '<button class="btn sm ' + (heard ? 'good' : '') + '" data-act="book-heard" data-i="' + i + '" type="button">' + (heard ? '✓ 따라 읽었어요' : '따라 읽었어요') + '</button>' +
         '</div>' +
         '<div class="panel-dots">' + b.panels.map((x, n) => '<i class="' + (n === i ? 'on' : '') + (BOOK.heard[b.id][n] ? ' heard' : '') + '"></i>').join('') + '</div>' +
-        '<div class="row" style="justify-content:space-between;margin-top:8px">' +
+        (b.keys && b.keys.length ? '<div class="book-keys"><div class="kicker">이 책의 낱말</div>' +
+          '<div class="chips">' + b.keys.map(kk =>
+            '<button class="wchip" data-act="book-key" data-w="' + esc(kk[0]) + '" type="button">' + esc(kk[0]) + ' <span class="tiny muted">· ' + esc(kk[1]) + '</span></button>').join('') + '</div></div>' : '') +
+        '<div class="row" style="justify-content:space-between;margin-top:12px">' +
           '<button class="btn sm" data-act="book-prev" type="button"' + (i === 0 ? ' disabled' : '') + '>← 이전</button>' +
           (i < b.panels.length - 1
             ? '<button class="btn sm primary" data-act="book-next" type="button">다음 컷 →</button>'
             : '<button class="btn sm good" data-act="book-finish" type="button">다 읽었어요 ✓</button>') +
         '</div>' +
-        '<p class="tiny muted" style="margin-top:10px">한 줄씩 듣고 따라 읽어요. 마지막 컷에서 ‘다 읽었어요’를 누르면 책이 서가에 도장 찍혀요.</p>' +
+        (b.note ? '<p class="tiny muted" style="margin-top:8px">' + esc(b.note) + '</p>' : '') +
+        '<p class="tiny muted" style="margin-top:6px">컷마다 🔊 듣기 · 🐢 느리게 · 따라 읽었어요를 눌러요. 마지막 컷에서 ‘다 읽었어요’를 누르면 서가에 도장이 생겨요.</p>' +
       '</div>';
   }
 
@@ -863,6 +984,27 @@ window.V = (function () {
 
   function handleAct(el) {
     const act = el.dataset.act;
+    if (act === 'course') { G.setCourse(el.dataset.c); repaint(); return true; }
+    if (act === 'curl-sp') {
+      CUR.lang = el.dataset.lang;
+      PH.lang = el.dataset.lang;
+      location.hash = '#/speed/' + el.dataset.lang;
+      repaint();
+      return true;
+    }
+    if (act === 'sp-go') {
+      const lang = LANGS[el.dataset.lang] ? el.dataset.lang : (LANGS[CUR.lang] ? CUR.lang : 'en');
+      const u = el.dataset.unit ? G.unitById(lang, el.dataset.unit) : G.nextSpeedUnit(lang);
+      if (!u) { G.toast('스피드 코스를 모두 완주했어요! 🎉'); return true; }
+      location.hash = '#/class/' + lang + '/' + u.id;
+      return true;
+    }
+    if (act === 'book-stage') { BOOKS.stage = Number(el.dataset.stage) || 0; repaint({ keepScroll: true }); return true; }
+    if (act === 'book-key') {
+      const b = G.bookById(BOOK.id);
+      if (b) G.speak(el.dataset.w, b.lang, { rate: 0.9 });
+      return true;
+    }
     if (act === 'mission-lang') { MISSION_LANG.v = el.dataset.lang; repaint({ keepScroll: true }); return true; }
     if (act === 'mission-say') {
       const u = G.nextUnit(MISSION_LANG.v);
@@ -1125,7 +1267,7 @@ window.V = (function () {
   }
 
   return {
-    renderLobby, renderCurriculum, renderPassport, renderPhonics, renderBooks, renderReview,
+    renderLobby, renderCurriculum, renderPassport, renderPhonics, renderSpeed, renderBooks, renderReview,
     renderParentDash, renderProfileModal, handleAct, speakKind, afterPaint,
     get PH() { return PH; }, get PHQ() { return PHQ; }, get RV() { return RV; }, get RADIO() { return RADIO; },
     stopRadio, stopLoop, stopBlendLoop, radioPlay, startReview, repaintPhQuiz,
