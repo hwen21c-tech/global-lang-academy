@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>글로벌 언어유치원 · Little Global Language Academy</title>
+<meta name="description" content="영어·일본어·중국어를 진짜 유치원 4교시로 배우는 아이 언어 앱. 선생님과 인사하고, 따라 쓰고, 발표하고, 여권 도장을 받아요." />
+<meta name="theme-color" content="#FFF6E9" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="글로벌 언어유치원" />
+<link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <a class="brand" href="#/lobby" aria-label="로비로">
+      <span class="brand-mark">🏫</span>
+      <span class="brand-text">
+        <b>글로벌 언어유치원</b>
+        <i>Little Global Language Academy</i>
+      </span>
+    </a>
+    <div class="top-actions">
+      <button class="chip profile" id="profileBtn" type="button">
+        <span id="topAvatar">🦁</span><span id="topName">첫째</span><span class="caret">▾</span>
+      </button>
+      <button class="chip parent" id="parentBtn" type="button" aria-label="학부모 알림장">
+        <span>🔒</span><span class="parent-label">학부모</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="view" class="view" tabindex="-1"></main>
+
+  <nav class="tabbar" id="tabbar" aria-label="주요 화면">
+    <a href="#/lobby" data-tab="lobby"><span>🏫</span><b>로비</b></a>
+    <a href="#/curriculum" data-tab="curriculum"><span>📚</span><b>단원</b></a>
+    <a href="#/passport" data-tab="passport"><span>🛂</span><b>여권</b></a>
+    <a href="#/snack" data-tab="snack"><span>🍱</span><b>급식실</b></a>
+    <a href="#/radio" data-tab="radio"><span>🎧</span><b>라디오</b></a>
+  </nav>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+  <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+</div>
+
+<!-- ================= 프로필 고르기 ================= -->
+<div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="profileTitle">🎒 등원 가방 고르기</h2>
+      <button class="x" data-close="profileModal" aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-lead">아이마다 진도·도장·코인이 따로 저장돼요.</p>
+    <div class="kid-list" id="kidList"></div>
+    <div class="band-switch" id="bandSwitch"></div>
+    <div class="add-kid">
+      <h3>➕ 새 어린이 추가</h3>
+      <div class="add-row">
+        <input id="newKidName" type="text" maxlength="8" placeholder="이름 (예: 아린)" />
+        <select id="newKidAvatar" aria-label="동물 얼굴"></select>
+      </div>
+      <div class="add-row two">
+        <select id="newKidBand" aria-label="반 선택">
+          <option value="pre">🌱 유아반 (5~7세) · 그림 낱말 3개</option>
+          <option value="elem">🌳 초등반 (8~13세) · 낱말 4개 + 문장</option>
+        </select>
+      </div>
+      <button class="btn primary wide" id="addKidBtn" type="button">이 아이로 등원하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 학부모 PIN ================= -->
+<div class="modal" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="sheet narrow">
+    <div class="sheet-head">
+      <h2 id="pinTitle">🔒 학부모 알림장</h2>
+      <button class="x" data-close="pinModal" aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-lead">보호자만 열 수 있어요. 가족 PIN을 눌러 주세요.</p>
+    <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-pad" id="pinPad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="clear" class="fn">지움</button><button data-k="0">0</button><button data-k="back" class="fn">←</button>
+    </div>
+    <p class="pin-msg" id="pinMsg"></p>
+  </div>
+</div>
+
+<!-- ================= 학부모 대시보드 ================= -->
+<div class="modal" id="parentModal" role="dialog" aria-modal="true" aria-labelledby="parentTitle">
+  <div class="sheet wide">
+    <div class="sheet-head">
+      <h2 id="parentTitle">📋 학부모 알림장</h2>
+      <button class="x" data-close="parentModal" aria-label="닫기">✕</button>
+    </div>
+    <div id="parentBody" class="parent-body"></div>
+  </div>
+</div>
+
+<!-- ================= 오늘의 도장 ================= -->
+<div class="modal stamp-modal" id="stampModal" role="dialog" aria-modal="true">
+  <div class="stamp-card" id="stampCard"></div>
+</div>
+
+<!-- ================= 사용 설명서 ================= -->
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">📘 사용 설명서</h2>
+      <button class="x" data-close="helpModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="help-body">
+      <div class="help-box">
+        <h3>1. 세 개의 언어관</h3>
+        <p>🇺🇸 영어관 <b>Teacher Lily</b>, 🇯🇵 일본어관 <b>はな先生</b>, 🇨🇳 중국어관 <b>林老师</b> 중 오늘 열고 싶은 교실 문을 골라요. 선생님은 앱 안에서 그린 그림이라 포켓몬은 하나도 나오지 않아요.</p>
+        <p style="margin-top:6px"><b>🌱 유아반(5~7세)</b>은 그림 낱말 3개와 듣고 그림 찾기, <b>🌳 초등반(8~13세)</b>은 핵심 낱말 4개·실생활 문장 2개·문장 블록 조립으로 배워요. 첫째는 초등반, 둘째는 유아반이 기본이고 프로필에서 언제든 바꿀 수 있어요.</p>
+      </div>
+      <div class="help-box">
+        <h3>2. 진짜 유치원 4교시</h3>
+        <p><b>1교시 아침 인사</b> 날씨·기분을 고르고 선생님 말을 따라 해요.<br>
+        <b>2교시 핵심 수업</b> 오늘의 글자와 낱말 3~4개, 초등반은 문장 2개까지 소리로 배워요.<br>
+        <b>3교시 놀이</b> 손가락으로 따라 쓰고 <b>5문제</b>(그림 찾기·글자 찾기·문장 조립)를 풀어요.<br>
+        <b>4교시 발표</b> 마이크에 대고 말하거나 ‘직접 따라 말했어요’를 눌러요. 마치면 여권에 도장이 쾅!</p>
+      </div>
+      <div class="help-box">
+        <h3>3. 캠퍼스 시설</h3>
+        <p>🛂 글로벌 여권(3개국 도장) · 🍱 급식실(외국어로 간식 주문) · 🎧 흘려듣기 라디오 · 📚 131단원 · 🎓 입학 레벨 테스트</p>
+      </div>
+      <div class="help-box">
+        <h3>4. 보호자 메뉴</h3>
+        <p>위쪽 🔒 학부모 → 가족 PIN <b>0623</b>. 아이별 오늘 수업·진도율·도장·코인 청구를 보고, 지급 완료 표시와 초기화, 선생님 말하기 속도를 정할 수 있어요.</p>
+      </div>
+      <div class="help-box soft">
+        <h3>5. 저장과 개인정보</h3>
+        <p>이름·진도·도장은 <b>이 기기 브라우저 안에만</b> 저장돼요(localStorage). 서버로 보내지 않고, 사진이나 위치도 쓰지 않아요. 홈 화면에 추가하면 앱처럼 열려요.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
