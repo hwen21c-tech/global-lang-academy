@@ -792,8 +792,8 @@ window.SCN = (function () {
     return '<path d="M0 -20 L6 -6 21 -6 9 3 13 18 0 9 -13 18 -9 3 -21 -6 -6 -6z" fill="' + C.yellow + '" stroke="' + C.yellowD + '" stroke-width="1"/>';
   };
   PR.moon = function () {
-    return '<circle cx="0" cy="-16" r="13" fill="#FFF3C4"/><circle cx="5" cy="-19" r="11" fill="' + C.n1 + '" opacity=".0"/>' +
-      '<path d="M4 -28 a14 14 0 1 0 0 26 a11 11 0 1 1 0 -26z" fill="#FFF3C4"/>';
+    return '<path d="M7 -29 a15 15 0 1 0 0 30 a12 12 0 1 1 0 -30z" fill="#FFF3C4"/>' +
+      '<g opacity=".45" fill="#EAD89A"><circle cx="-2" cy="-13" r="2.4"/><circle cx="2" cy="-6" r="1.6"/></g>';
   };
   PR.box = function () {
     return shadow(12) + '<rect x="-13" y="-18" width="26" height="18" rx="2" fill="' + C.brownL + '"/>' +
