@@ -117,7 +117,8 @@ window.V = (function () {
     const lang = MISSION_LANG.v;
     const u = G.nextUnit(lang);
     const m = G.missionFor(lang, u);
-    const done = G.stampsToday(G.kid(), lang);
+    const miss = G.kid().mission;
+    const done = !!(miss && miss.d === G.today() && miss.done && miss.lang === lang);
     return '<div class="mission-card">' +
       '<div class="lang-tabs mini">' + LKEYS.map(l =>
         '<button class="' + (l === lang ? 'on' : '') + '" data-act="mission-lang" data-lang="' + l + '" type="button">' + flag(l) + ' ' + LANGS[l].name + '</button>').join('') + '</div>' +
