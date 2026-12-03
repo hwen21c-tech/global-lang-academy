@@ -218,7 +218,16 @@
     updateTop();
     V.renderProfileModal();
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* 오프라인 캐시는 덤 */ }); });
+      // 네트워크 직통 갱신: sw.js 는 HTTP 캐시에서 읽지 않고(updateViaCache: 'none'), 열 때마다 새 버전을 확인한다.
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+          try { reg.update(); } catch (_) {}
+          setInterval(() => { try { reg.update(); } catch (_) {} }, 30 * 60 * 1000);
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') { try { reg.update(); } catch (_) {} }
+          });
+        }).catch(() => { /* 오프라인 캐시는 덤 */ });
+      });
     }
     const pb = document.getElementById('profileBtn');
     if (pb) pb.addEventListener('click', () => { V.renderProfileModal(); G.openModal('profileModal'); });
