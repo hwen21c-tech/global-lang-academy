@@ -278,6 +278,7 @@ window.GLA_PRON = (function () {
     "lap": "랩",
     "laugh": "래프",
     "leaf": "리프",
+    "learn": "런",
     "leg": "레그",
     "legs": "레그스",
     "lemon": "레몬",
