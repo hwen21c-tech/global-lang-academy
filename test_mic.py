@@ -119,6 +119,23 @@ def main():
         ok('⭐' in stars2, '2교시 낱말 채점(별 1~3)')
         page.screenshot(path=f'{DL}/gla_v6_p2_result_400.png')
 
+        print('[말하다 잠깐 멈춰도 이어 듣기]')
+        page.evaluate("() => { document.getElementById('sayPanel').hidden = true; }")
+        page.locator('[data-act="say"][data-kind="word"]').first.click()
+        page.wait_for_timeout(300)
+        target_word = page.evaluate("() => document.querySelector('[data-act=\\'say\\'][data-kind=\\'word\\']').dataset.text")
+        cut = max(1, len(target_word) // 2)
+        head, tail = target_word[:cut], target_word[cut:]
+        page.evaluate("(h) => { const r=window.__recs[window.__recs.length-1]; r.onresult({resultIndex:0, results:[{0:{transcript:h}, isFinal:true}]}); r.onend(); }", head)
+        page.wait_for_timeout(600)
+        page.evaluate("(t) => { const r=window.__recs[window.__recs.length-1]; r.onresult({resultIndex:0, results:[{0:{transcript:t}, isFinal:true}]}); }", tail)
+        page.wait_for_timeout(1900)
+        heard2 = page.evaluate("() => document.getElementById('sayHeard').textContent")
+        stars3 = page.evaluate("() => document.getElementById('sayStars').textContent")
+        print('   대상=%s · 조각=%s|%s · 들린 말=%s · 별=%s' % (target_word, head, tail, heard2[:40], stars3[:10]))
+        ok(head in heard2 and tail in heard2, '끊긴 뒤 이어 들은 말이 합쳐짐')
+        ok('⭐⭐⭐' in stars3, '이어 들은 말로 만점 판정')
+
         print('[2교시 · 초등반]')
         page.evaluate("() => { document.getElementById('sayPanel').hidden = true; window.G.kid().band='elem'; window.G.save(); window.C.resetSession(); window.C.startClass('en'); window.C.SESSION.period=2; location.hash='#/class/en'; }")
         page.wait_for_timeout(700)

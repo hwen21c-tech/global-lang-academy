@@ -792,6 +792,7 @@ window.G = (function () {
       if (SAY.err === 'nospeech') { sayEnd(); return; }
       if (Date.now() - SAY.started < SAY_BUDGET && SAY.restarts < 10) {
         SAY.restarts++;
+        if (SAY.said && SAY.said.trim()) SAY.prev = SAY.said.trim();   /* 이어 듣기 전에 지금까지 들은 말을 보관 */
         setTimeout(() => { if (!SAY.done) sayListen(); }, 160);
         return;
       }
