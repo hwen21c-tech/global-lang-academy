@@ -1238,8 +1238,8 @@ body.class-mode .view { padding-bottom: 28px; }
 .soundbar {
   position: sticky; top: 0; z-index: 30;
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-  margin: 6px 0 10px; padding: 7px 8px;
-  border-radius: 16px; background: rgba(255, 249, 238, .96);
+  margin: 6px 0 10px; padding: 5px 6px;
+  border-radius: 14px; background: rgba(255, 249, 238, .96);
   border: 1.5px solid var(--line); backdrop-filter: blur(6px);
   box-shadow: 0 4px 14px rgba(120, 96, 60, .08);
 }
@@ -1287,8 +1287,15 @@ body.class-mode .view { padding-bottom: 28px; }
 .track .pron, .unit-row .pron { font-size: 10px; }
 body.nopron .pron { display: none; }
 
-@media (max-width: 359px) {
-  .soundbar .sb-rate { font-size: 10.5px; padding: 4px 2px; }
+@media (max-width: 460px) {
+  .soundbar { gap: 4px; }
+  .soundbar .sb-label { display: none; }
+  .soundbar .sb-rate { font-size: 11px; padding: 4px 2px; }
   .soundbar .sb-rate .sb-sub { display: none; }
-  .soundbar .sb-pron { font-size: 10px; padding: 6px 7px; }
+  .soundbar .sb-pron { font-size: 10.5px; padding: 6px 7px; }
+  .soundbar .sb-pron .sb-pron-t { display: none; }
+}
+@media (max-width: 359px) {
+  .soundbar .sb-rate { font-size: 10px; }
+  .soundbar .sb-pron { font-size: 10px; padding: 5px 6px; }
 }

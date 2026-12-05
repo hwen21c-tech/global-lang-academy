@@ -145,8 +145,8 @@ window.G = (function () {
       '<div class="sb-rates">' + RATES.map(r =>
         '<button class="sb-rate' + (r.v === cur ? ' on' : '') + '" data-act="rate" data-v="' + r.v + '" type="button">' +
           r.emoji + ' ' + r.v.toFixed(2) + 'x<span class="sb-sub">' + r.label + '</span></button>').join('') + '</div>' +
-      '<button class="sb-pron' + (pronOn() ? ' on' : '') + '" data-act="pron" type="button">' +
-        '🔤 한글 읽기 ' + (pronOn() ? 'ON' : 'OFF') + '</button>' +
+      '<button class="sb-pron' + (pronOn() ? ' on' : '') + '" data-act="pron" type="button" title="한글 읽는 법 표시">' +
+        '🔤<span class="sb-pron-t"> 한글 읽기</span> ' + (pronOn() ? 'ON' : 'OFF') + '</button>' +
     '</div>';
   }
   function applyPronBody() {
