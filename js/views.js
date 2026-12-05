@@ -283,7 +283,7 @@ window.V = (function () {
         const weeks = chunk(units, size);
         return '<div class="sec' + (secOpen ? ' open' : '') + '">' +
           '<button class="sec-head" data-act="sec" data-sec="' + secKey + '" type="button">' +
-            '<span class="level-badge">' + ({ L1: 'L1', L2: 'L2', L3: 'L3', L4: 'L4', L5: 'L5', L6: 'L6', L7: 'L7', L8: 'L8', kana: 'あ', daku: 'が', talk: '💬', tone: 'ˉˊˇˋ', topic: '🏠' }[sec.id] || '•') + '</span>' +
+            '<span class="level-badge">' + ({ L1: 'L1', L2: 'L2', L3: 'L3', L4: 'L4', L5: 'L5', L6: 'L6', L7: 'L7', L8: 'L8', kana: 'あ', daku: 'が', talk: '💬', tone: 'ˉˊˇˋ', topic: '🏠', SP: '⚡' }[sec.id] || '•') + '</span>' +
             '<span class="nm"><b>' + esc(sec.name) + '</b><span>' + esc(sec.hint) + ' · ' + doneN + '/' + unitsAll.length + '</span></span>' +
             '<span class="chev">▼</span>' +
           '</button>' +
