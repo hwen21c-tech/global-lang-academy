@@ -229,6 +229,7 @@ window.G = (function () {
     return code >= 0xAC00 && code <= 0xD7A3 && ((code - 0xAC00) % 28) !== 0;
   }
   function josa(w, a, b) { return String(w) + (hasBatchim(w) ? a : b); }
+  const josaSuf = (w, a, b) => (hasBatchim(w) ? a : b);
   function aW(w) { return (/^[aeiou]/i.test(String(w)) ? 'an ' : 'a ') + w; }
   function parseExtra(langKey, e) {
     const t = String(e || '').trim().split(/\s+/).filter(Boolean);
@@ -821,7 +822,7 @@ window.G = (function () {
     stampsOf, stampsToday,
     unitById, doneList, nextUnit, progOf, traceText, stepUnits,
     course, setCourse, speedMeta, speedUnits, speedDay, speedDone, nextSpeedUnit, speedNext,
-    cleanKo, parseExtra, emojiFor, wordPack, sentencePack, tokenize, frameSentence, zhWord, josa, aW,
+    cleanKo, parseExtra, emojiFor, wordPack, sentencePack, tokenize, frameSentence, zhWord, josa, josaSuf, aW,
     INTERVALS, recordLearned, recordWrong, learnedYesterday, dueItems, markReview,
     missionFor, makeUnitBook, themeBooks, bookById,
     RATES, RATE_DEFAULT, rateOf, setRate, rateLabel, pronOn, setPron, soundBar, applyPronBody,

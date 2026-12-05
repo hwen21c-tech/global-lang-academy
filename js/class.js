@@ -482,7 +482,7 @@ window.C = (function () {
           '<button class="pic-card' + (d.p2.words.indexOf(i) >= 0 ? ' on' : '') + '" data-speak="word" data-i="' + i + '" type="button">' +
             '<span class="em">' + (w.emoji || '🔊') + '</span><b>' + esc(w.w) + '</b>' + G.pronTag(w.w, lang) + '<span>' + esc(w.ko) + '</span></button>').join('') + '</div>';
     } else {
-      body = '<div class="kicker" style="margin-top:10px">① 오늘의 핵심 낱말 ' + words.length + '개 · 눌러서 들어요</div>' +
+      body = '<div class="kicker" style="margin-top:10px">① 오늘의 낱말 ' + words.length + '개 · 눌러서 들어요 (같은 주제 낱말도 함께)</div>' +
         '<div class="chips" style="margin-top:6px">' + words.map((w, i) =>
           '<button class="wchip' + (d.p2.words.indexOf(i) >= 0 ? ' on' : '') + '" data-speak="word" data-i="' + i + '" type="button">' +
             (w.emoji ? w.emoji + ' ' : '') + esc(w.w) + ' <span class="tiny muted">· ' + esc(w.ko) + '</span>' + G.pronTag(w.w, lang) + '</button>').join('') + '</div>';
@@ -513,7 +513,7 @@ window.C = (function () {
       }).join('') + '</div>';
 
     const ok = periodDone(2);
-    return teacherBubble(lessonWord(SESSION.lang, u), '오늘은 ‘' + G.cleanKo(u.wordKo) + '’' + (G.josa(G.cleanKo(u.wordKo), '을', '를')) + ' 배워요.') +
+    return teacherBubble(lessonWord(SESSION.lang, u), '오늘은 ‘' + G.cleanKo(u.wordKo) + '’' + G.josaSuf(G.cleanKo(u.wordKo), '을', '를') + ' 배워요.') +
       '<div class="period-card">' +
         '<h2>📖 2교시 · 핵심 수업</h2>' +
         '<p class="lead">' + esc(u.title) + ' · ' + BANDS[band].emoji + ' ' + BANDS[band].name + ' 분량 (' + (band === 'pre' ? '낱말 10 · 문장 4 · 그림책 4컷' : '낱말 12 · 문장 6 · 그림책 4컷') + ')</p>' +
