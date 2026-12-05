@@ -562,7 +562,6 @@ window.G = (function () {
   }
   /* 온라인 음성 재생 — 실패하면 false 를 돌려주고 부르는 쪽이 기기 음성으로 넘어간다 */
   function speakOnline(text, langKey, rate, o) {
-    try { document.body.dataset.ttsDbg = (TTS.off ? 'off' : 'enter'); } catch (e) { /* noop */ }
     if (TTS.off || typeof Audio === 'undefined') return false;
     try {
       stopAudio();
@@ -620,6 +619,8 @@ window.G = (function () {
     } catch (e) { return false; }
   }
   function voiceNote(langKey) {
+    if (!VOICES.length) refreshVoices();
+    if (!VOICES.length) return '';          /* 아직 음성 목록을 못 읽었을 때는 단정하지 않는다 */
     const sz = LANGS[langKey].speech;
     const has = voiceFor(sz);
     if (has) return '';
