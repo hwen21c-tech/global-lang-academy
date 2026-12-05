@@ -589,11 +589,11 @@ window.G = (function () {
         TTS.audio = a;
         a.onended = () => playAt(i + 1);
         a.onerror = fail;
-        const p = a.play();
-        if (p && p.catch) p.catch(() => fail());
+        let p = null;
+        try { p = a.play(); } catch (e) { fail(); return; }
+        if (p && p.then) p.then(() => { try { document.body.dataset.tts = 'online'; } catch (e) { /* noop */ } }).catch(() => fail());
       };
       playAt(0);
-      try { document.body.dataset.tts = 'online'; } catch (e) { /* noop */ }
       return true;
     } catch (e) { return false; }
   }
@@ -625,7 +625,8 @@ window.G = (function () {
     if (!text) return false;
     const o = opt || {};
     const rate = effRate(o);
-    const v = voiceFor((LANGS[langKey] && LANGS[langKey].speech) || 'en-US');
+    const forceOnline = /(?:^|[?&])tts=online(?:&|$)/.test(String(location.search || ''));
+    const v = forceOnline ? null : voiceFor((LANGS[langKey] && LANGS[langKey].speech) || 'en-US');
     /* 1순위: 기기 음성 → 2순위: 온라인 음성 → 3순위: 기기 기본 음성 */
     if (!v) {
       if (speakOnline(String(text), langKey, rate, o)) return true;
