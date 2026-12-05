@@ -562,6 +562,7 @@ window.G = (function () {
   }
   /* 온라인 음성 재생 — 실패하면 false 를 돌려주고 부르는 쪽이 기기 음성으로 넘어간다 */
   function speakOnline(text, langKey, rate, o) {
+    try { document.body.dataset.ttsDbg = (TTS.off ? 'off' : 'enter'); } catch (e) { /* noop */ }
     if (TTS.off || typeof Audio === 'undefined') return false;
     try {
       stopAudio();
@@ -596,7 +597,10 @@ window.G = (function () {
       };
       playAt(0);
       return true;
-    } catch (e) { return false; }
+    } catch (e) {
+      try { document.body.dataset.ttsErr = 'catch:' + (e && e.message ? e.message : e); } catch (e2) { /* noop */ }
+      return false;
+    }
   }
   function synthSpeak(text, langKey, rate, o) {
     if (!('speechSynthesis' in window)) return false;
