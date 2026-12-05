@@ -655,6 +655,187 @@ window.G = (function () {
     try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
   };
 
+  /* ------------------------------------------------------------ 🎤 따라 말하기 (Web Speech) */
+  /* 4교시 롤플레이 밖에서도 아이가 직접 말해 볼 수 있게, 한 엔진을 모든 화면이 같이 쓴다.
+     · 아이가 말하다 잠깐 멈춰도 1.2초는 더 기다리고, 인식이 끝나면 이어서 다시 듣는다(최대 9초).
+     · 권한 거부·미지원 기기·네트워크 실패는 패널에 안내 문구로 알린다. */
+  const SAY_BUDGET = 9000;
+  const SAY = {
+    rec: null, active: false, done: true, key: '', text: '', lang: 'en',
+    said: '', prev: '', started: 0, settle: null, hard: null, btn: null, hooks: null, restarts: 0, err: ''
+  };
+  function sayApi() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+  function sayPart(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  function sayPanel(open) { const p = sayPart('sayPanel'); if (p) p.hidden = !open; }
+  function sayNote(msg, kind) {
+    const n = sayPart('sayNote');
+    if (!n) return;
+    n.className = 'sp-note' + (kind ? ' ' + kind : '');
+    n.textContent = msg || '';
+  }
+  function sayBtnOn(btn) {
+    if (!btn) { SAY.btn = null; return; }
+    SAY.btn = btn;
+    btn.classList.add('listening');
+    btn.setAttribute('aria-pressed', 'true');
+  }
+  function sayBtnOff() {
+    const b = SAY.btn;
+    SAY.btn = null;
+    if (!b) return;
+    b.classList.remove('listening');
+    b.setAttribute('aria-pressed', 'false');
+  }
+  function sayJudging() {
+    const heard = String(SAY.said || '').trim();
+    if (!heard) {
+      sayNote(SAY.err === 'nospeech'
+        ? '아직 아무 말도 못 들었어요. 마이크를 누르고 조금 크게 말해 볼까요?'
+        : '아직 아무 말도 못 들었어요. 마이크를 누르고 다시 말해 볼까요?', 'warn');
+      const hd = sayPart('sayHeard');
+      if (hd) hd.textContent = '';
+      return;
+    }
+    const ratio = similarity(SAY.text, heard, SAY.lang);
+    const stars = ratio >= 0.72 ? 3 : ratio >= 0.4 ? 2 : 1;
+    const pct = Math.round(ratio * 100);
+    const fb = stars === 3 ? '발음이 아주 좋아요! 선생님이 박수! 👏'
+      : stars === 2 ? '잘했어요! 조금만 더 또박또박 말해 봐요.'
+        : '들었어요! 한 번 더 천천히 말해 볼까요?';
+    const hd = sayPart('sayHeard');
+    if (hd) hd.innerHTML = '들린 말 <b>“' + esc(heard) + '”</b>';
+    const st = sayPart('sayStars');
+    if (st) st.innerHTML = '<div class="stars">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</div>' +
+      '<div class="sp-pct">일치율 ' + pct + '% · ' + fb + '</div>';
+    sayNote(stars === 3 ? '잘했어요! 다음 낱말도 해 볼까요?' : '', stars === 3 ? 'ok' : '');
+    if (stars === 3) chimeGood(); else chimeSoft();
+    if (ratio >= 0.4 && SAY.hooks && typeof SAY.hooks.onPass === 'function') {
+      try { SAY.hooks.onPass({ ratio: ratio, stars: stars, heard: heard }); } catch (e) { /* noop */ }
+    }
+  }
+  function sayEnd() {
+    if (SAY.done) { sayBtnOff(); return; }
+    SAY.done = true;
+    SAY.active = false;
+    clearTimeout(SAY.settle); clearTimeout(SAY.hard);
+    SAY.settle = null; SAY.hard = null;
+    const rec = SAY.rec;
+    SAY.rec = null;
+    if (rec) { try { rec.abort(); } catch (e) { /* noop */ } }
+    sayBtnOff();
+    sayJudging();
+  }
+  function sayFail() {
+    if (SAY.done) return;
+    SAY.done = true;
+    SAY.active = false;
+    clearTimeout(SAY.settle); clearTimeout(SAY.hard);
+    SAY.settle = null; SAY.hard = null;
+    const rec = SAY.rec;
+    SAY.rec = null;
+    if (rec) { try { rec.abort(); } catch (e) { /* noop */ } }
+    sayBtnOff();
+    const msg = SAY.err === 'denied'
+      ? '마이크 권한이 꺼져 있어요. 주소창 옆 자물쇠(또는 ⋮ → 설정)에서 마이크를 ‘허용’으로 바꾼 뒤 다시 눌러 주세요. 🔊 듣기로도 연습할 수 있어요.'
+      : SAY.err === 'nodevice'
+        ? '마이크를 찾지 못했어요. 이 기기에 마이크가 있는지 확인해 주세요.'
+        : '인터넷이 약해서 말을 알아듣지 못했어요. 연결을 확인하고 다시 눌러 주세요.';
+    sayNote(msg, 'warn');
+    const st = sayPart('sayStars');
+    if (st) st.innerHTML = '';
+  }
+  function sayAbort(hide) {
+    SAY.done = true;
+    SAY.active = false;
+    clearTimeout(SAY.settle); clearTimeout(SAY.hard);
+    SAY.settle = null; SAY.hard = null;
+    const rec = SAY.rec;
+    SAY.rec = null;
+    if (rec) { try { rec.abort(); } catch (e) { /* noop */ } }
+    sayBtnOff();
+    if (hide !== false) sayPanel(false);
+  }
+  function sayListen() {
+    const SR = sayApi();
+    if (!SR || SAY.done) return;
+    if (SAY.err !== 'denied' && SAY.err !== 'nodevice' && SAY.err !== 'network') SAY.err = '';
+    let rec;
+    try { rec = new SR(); }
+    catch (e) { sayNote('마이크를 열 수 없어요. 잠시 뒤 다시 눌러 주세요.', 'warn'); sayEnd(); return; }
+    SAY.rec = rec;
+    rec.lang = (LANGS[SAY.lang] && LANGS[SAY.lang].speech) || 'en-US';
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+    rec.onresult = function (ev) {
+      let t = '';
+      for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+      SAY.said = (SAY.prev ? SAY.prev + ' ' : '') + t;
+      const hd = sayPart('sayHeard');
+      if (hd && t) hd.innerHTML = '듣는 중 <b>“' + esc(String(t).trim()) + '”</b>';
+      clearTimeout(SAY.settle);
+      SAY.settle = setTimeout(() => {
+        if (SAY.said && SAY.said.trim()) SAY.prev = SAY.said.trim();
+        sayEnd();
+      }, 1200);
+    };
+    rec.onerror = function (ev) {
+      const err = ev && ev.error;
+      if (err === 'not-allowed' || err === 'service-not-allowed') SAY.err = 'denied';
+      else if (err === 'audio-capture') SAY.err = 'nodevice';
+      else if (err === 'network') SAY.err = 'network';
+      else if (err === 'no-speech') SAY.err = 'nospeech';
+    };
+    rec.onend = function () {
+      if (SAY.done) return;
+      if (SAY.err === 'denied' || SAY.err === 'nodevice' || SAY.err === 'network') { sayFail(); return; }
+      if (SAY.err === 'nospeech') { sayEnd(); return; }
+      if (Date.now() - SAY.started < SAY_BUDGET && SAY.restarts < 10) {
+        SAY.restarts++;
+        setTimeout(() => { if (!SAY.done) sayListen(); }, 160);
+        return;
+      }
+      sayEnd();
+    };
+    try { rec.start(); } catch (e) { sayEnd(); }
+  }
+  function startSay(opts, hooks) {
+    const o = opts || {};
+    const text = String(o.text == null ? '' : o.text).trim();
+    const lang = LANGS[o.lang] ? o.lang : 'en';
+    const key = String(o.key || (lang + ':' + text));
+    const btn = o.btn || null;
+    if (SAY.active && SAY.key === key) { sayAbort(true); return true; }
+    sayAbort(false);
+    SAY.active = true; SAY.done = false;
+    SAY.key = key; SAY.text = text; SAY.lang = lang;
+    SAY.said = ''; SAY.prev = ''; SAY.restarts = 0; SAY.err = ''; SAY.started = Date.now();
+    SAY.hooks = hooks || {};
+    sayPanel(true);
+    const tg = sayPart('sayTarget');
+    if (tg) tg.innerHTML = '<b>' + esc(text) + '</b>' + pronTag(text, lang);
+    const hd = sayPart('sayHeard');
+    if (hd) hd.textContent = '';
+    const st = sayPart('sayStars');
+    if (st) st.innerHTML = '';
+    sayBtnOn(btn);
+    if (!text) {
+      sayNote('먼저 들을 낱말을 골라요.', 'warn');
+      SAY.active = false; sayBtnOff();
+      return false;
+    }
+    if (!sayApi()) {
+      sayNote('이 브라우저는 마이크 말하기를 지원하지 않아요. 안드로이드 크롬에서 열면 돼요. 🔊 듣기로도 연습할 수 있어요.', 'warn');
+      SAY.active = false; sayBtnOff();
+      return false;
+    }
+    stopSpeak();
+    sayNote('듣고 있어요… 크게 말해 보세요!', 'live');
+    SAY.hard = setTimeout(sayEnd, SAY_BUDGET + 300);
+    sayListen();
+    return true;
+  }
+
   /* ------------------------------------------------------------ 효과음 */
   let AC = null;
   function tone(freqs, gain) {
@@ -829,6 +1010,9 @@ window.G = (function () {
     reading, pronTag,
     refreshVoices, voiceFor, voiceNote, speak, speakOnline, stopSpeak, effRate,
     tone, chimeGood, chimeStamp, chimeSoft, toast, confetti, teacherSVG,
+    startSay, finishSay() { sayEnd(); }, stopSay() { sayAbort(true); },
+    sayAgain() { if (SAY.text) startSay({ text: SAY.text, lang: SAY.lang, key: SAY.key }); },
+    sayOpen: () => !SAY.done,
     openModal, closeModal, normText, similarity
   };
 })();

@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="글로벌 언어유치원" />
-<link rel="stylesheet" href="css/app.css?v=1205k" />
+<link rel="stylesheet" href="css/app.css?v=1205m" />
 </head>
 <body>
 <div class="app" id="app">
@@ -47,6 +47,22 @@
 
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
   <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+</div>
+
+<!-- ================= 🎤 따라 말하기 패널 ================= -->
+<div class="say-panel" id="sayPanel" role="dialog" aria-label="마이크 따라 말하기" hidden>
+  <div class="sp-head">
+    <span class="sp-title">🎤 따라 말하기</span>
+    <button class="sp-x" id="sayClose" data-act="say-close" type="button" aria-label="닫기">✕</button>
+  </div>
+  <div class="sp-target" id="sayTarget"></div>
+  <div class="sp-heard" id="sayHeard"></div>
+  <div class="sp-stars" id="sayStars"></div>
+  <div class="sp-note" id="sayNote" role="status" aria-live="polite"></div>
+  <div class="sp-act">
+    <button class="btn sm primary" data-act="say-done" type="button">✓ 다 말했어요</button>
+    <button class="btn sm ghost" data-act="say-again" type="button">🔁 다시</button>
+  </div>
 </div>
 
 <!-- ================= 프로필 고르기 ================= -->
@@ -163,14 +179,14 @@
   </div>
 </div>
 
-<script src="js/data.js?v=1205k"></script>
-<script src="js/stories.js?v=1205k"></script>
-<script src="js/scene.js?v=1205k"></script>
-<script src="js/pron.js?v=1205k"></script>
-<script src="js/core.js?v=1205k"></script>
-<script src="js/songs.js?v=1205k"></script>
-<script src="js/views.js?v=1205k"></script>
-<script src="js/class.js?v=1205k"></script>
-<script src="js/app.js?v=1205k"></script>
+<script src="js/data.js?v=1205m"></script>
+<script src="js/stories.js?v=1205m"></script>
+<script src="js/scene.js?v=1205m"></script>
+<script src="js/pron.js?v=1205m"></script>
+<script src="js/core.js?v=1205m"></script>
+<script src="js/songs.js?v=1205m"></script>
+<script src="js/views.js?v=1205m"></script>
+<script src="js/class.js?v=1205m"></script>
+<script src="js/app.js?v=1205m"></script>
 </body>
 </html>

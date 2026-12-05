@@ -409,6 +409,11 @@ window.C = (function () {
         '<div class="row" style="margin-top:14px">' +
           '<button class="btn primary wide" data-act="said-hello" type="button">🗣 따라 말했어요</button>' +
         '</div>' +
+        '<div class="row" style="margin-top:8px">' +
+          '<button class="btn ghost wide" data-act="say" data-kind="hello" type="button">🎤 오늘 인사 말해보기</button>' +
+        '</div>' +
+        '<div class="tiny muted" style="margin-top:4px">🎤 를 누르고 “' +
+          (d.p1.w === null || d.p1.m === null || d.p1.wd === null ? '날씨 · 기분 · 요일' : '오늘 인사') + '”를 따라 말해요.</div>' +
         (periodDone(1) ? '<div class="row" style="margin-top:8px"><button class="btn good wide" data-act="period" data-n="2" type="button">2교시로 가기 →</button></div>' : '') +
         '<div id="warmBox">' + warmHTML() + '</div>' +
         numberWarmHTML() +
@@ -455,6 +460,7 @@ window.C = (function () {
         '<div class="warm-card' + (w.ok ? ' ok' : '') + '">' +
           '<div class="wc-head"><span class="wc-badge">' + (w.ok ? '✓' : (wi + 1)) + '</span>' +
             '<span class="wc-nm"><b>' + (w.from === 'y' ? '어제 배운 낱말' : '오늘 미리 만나는 낱말') + '</b><span>' + esc(w.ko) + '</span></span>' +
+            '<button class="say-mini" data-act="say" data-kind="warm" data-i="' + wi + '" data-text="' + esc(w.w) + '" type="button" aria-label="' + esc(w.w) + ' 따라 말하기">🎤</button>' +
             '<button class="btn sm ghost" data-act="warm-say" data-i="' + wi + '" type="button">🔊</button></div>' +
           (w.ok
             ? '<div class="feedback ok">✓ 기억하고 있어요!</div>'
@@ -478,14 +484,22 @@ window.C = (function () {
 
     if (band === 'pre') {
       body = '<div class="kicker" style="margin-top:10px">① 오늘의 그림 낱말 ' + words.length + '개 · 눌러서 들어요</div>' +
+        '<div class="tiny muted" style="margin-top:2px">🔊 는 듣기 · 🎤 는 따라 말하기</div>' +
         '<div class="pic-cards">' + words.map((w, i) =>
-          '<button class="pic-card' + (d.p2.words.indexOf(i) >= 0 ? ' on' : '') + '" data-speak="word" data-i="' + i + '" type="button">' +
-            '<span class="em">' + (w.emoji || '🔊') + '</span><b>' + esc(w.w) + '</b>' + G.pronTag(w.w, lang) + '<span>' + esc(w.ko) + '</span></button>').join('') + '</div>';
+          '<div class="pc-wrap">' +
+            '<button class="pic-card' + (d.p2.words.indexOf(i) >= 0 ? ' on' : '') + '" data-speak="word" data-i="' + i + '" type="button">' +
+              '<span class="em">' + (w.emoji || '🔊') + '</span><b>' + esc(w.w) + '</b>' + G.pronTag(w.w, lang) + '<span>' + esc(w.ko) + '</span></button>' +
+            '<button class="say-mini" data-act="say" data-kind="word" data-i="' + i + '" data-text="' + esc(w.w) + '" type="button" aria-label="' + esc(w.w) + ' 따라 말하기">🎤 따라 말하기</button>' +
+          '</div>').join('') + '</div>';
     } else {
       body = '<div class="kicker" style="margin-top:10px">① 오늘의 낱말 ' + words.length + '개 · 눌러서 들어요 (같은 주제 낱말도 함께)</div>' +
+        '<div class="tiny muted" style="margin-top:2px">🔊 는 듣기 · 🎤 는 따라 말하기</div>' +
         '<div class="chips" style="margin-top:6px">' + words.map((w, i) =>
-          '<button class="wchip' + (d.p2.words.indexOf(i) >= 0 ? ' on' : '') + '" data-speak="word" data-i="' + i + '" type="button">' +
-            (w.emoji ? w.emoji + ' ' : '') + esc(w.w) + ' <span class="tiny muted">· ' + esc(w.ko) + '</span>' + G.pronTag(w.w, lang) + '</button>').join('') + '</div>';
+          '<span class="chip-say">' +
+            '<button class="wchip' + (d.p2.words.indexOf(i) >= 0 ? ' on' : '') + '" data-speak="word" data-i="' + i + '" type="button">' +
+              (w.emoji ? w.emoji + ' ' : '') + esc(w.w) + ' <span class="tiny muted">· ' + esc(w.ko) + '</span>' + G.pronTag(w.w, lang) + '</button>' +
+            '<button class="say-mini" data-act="say" data-kind="word" data-i="' + i + '" data-text="' + esc(w.w) + '" type="button" aria-label="' + esc(w.w) + ' 따라 말하기">🎤</button>' +
+          '</span>').join('') + '</div>';
     }
 
     body += '<div class="kicker" style="margin-top:12px">② 오늘의 문장 ' + Math.min(sents.length, band === 'pre' ? 4 : 6) + '개 · 따라 말해요</div>' +
@@ -495,6 +509,7 @@ window.C = (function () {
           '<div class="row">' +
             '<button class="btn sm soft' + (d.p2.sents.indexOf(i) >= 0 ? ' on' : '') + '" data-speak="sent" data-i="' + i + '" type="button">🔊 문장 듣기</button>' +
             '<button class="btn sm ghost" data-speak="sent-slow" data-i="' + i + '" type="button">🐢 느리게</button>' +
+            '<button class="btn sm ghost" data-act="say" data-kind="sent" data-i="' + i + '" data-text="' + esc(s.s) + '" type="button">🎤 말해보기</button>' +
           '</div>' +
         '</div>').join('');
 
@@ -508,6 +523,7 @@ window.C = (function () {
           '<div class="mp-act">' +
             '<button class="btn sm soft" data-speak="bookline" data-i="' + i + '" type="button">🔊</button>' +
             '<button class="btn sm ghost" data-speak="bookline" data-i="' + i + '" data-slow="1" type="button">🐢</button>' +
+            '<button class="say-mini" data-act="say" data-kind="book" data-i="' + i + '" data-text="' + esc(p.s) + '" type="button" aria-label="이 줄 따라 말하기">🎤</button>' +
             '<button class="btn sm ' + (heard ? 'good' : '') + '" data-act="bookline-ok" data-i="' + i + '" type="button">' + (heard ? '✓' : '따라 읽기') + '</button>' +
           '</div></div>';
       }).join('') + '</div>';
@@ -525,6 +541,7 @@ window.C = (function () {
         '<div class="row">' +
           '<button class="btn primary" data-speak="word" data-i="0" type="button">🔊 대표 낱말</button>' +
           '<button class="btn" data-speak="word-slow" data-i="0" type="button">🐢 느리게</button>' +
+          '<button class="btn" data-act="say" data-kind="glyph" data-text="' + esc(u.word) + '" type="button">🎤 말해보기</button>' +
         '</div>' +
         body +
         teachPanel(u) +
@@ -1227,10 +1244,51 @@ window.C = (function () {
     if (fb) { fb.className = 'feedback no'; fb.textContent = SESSION.fb; }
   }
 
+  /* ------------------------------------------------------------ 🎤 따라 말하기 */
+  function sayTargetOf(kind, i) {
+    const lang = SESSION.lang;
+    if (kind === 'word') { const w = wordsNow()[i]; return w ? { text: w.w, lang: lang, key: 'c-word-' + i } : null; }
+    if (kind === 'sent') { const s = sentsNow()[i]; return s ? { text: s.s, lang: lang, key: 'c-sent-' + i } : null; }
+    if (kind === 'book') { const b = G.makeUnitBook(lang, unit()); const p = b.panels[i]; return p ? { text: p.s, lang: lang, key: 'c-book-' + i } : null; }
+    if (kind === 'warm') { const w = draft().p1.warm[i]; return w ? { text: w.w, lang: lang, key: 'c-warm-' + i } : null; }
+    if (kind === 'glyph') return { text: unit().word, lang: lang, key: 'c-glyph' };
+    if (kind === 'hello') {
+      const d = draft(), M = D.morning[lang], W = D.weekdays[lang];
+      if (d.p1.w === null || d.p1.m === null || d.p1.wd === null) return null;
+      return { text: M.weather[d.p1.w].text + ' ' + M.mood[d.p1.m].text + ' ' + W.sentence(W.names[d.p1.wd]), lang: lang, key: 'c-hello' };
+    }
+    return null;
+  }
+  /* 잘 알아들었으면 그 낱말·문장을 ‘들은 것’으로도 체크해 준다. */
+  function sayPassed(kind, i) {
+    const d = draft();
+    let changed = false;
+    if (kind === 'word' && d.p2.words.indexOf(i) < 0) { d.p2.words.push(i); changed = true; }
+    else if (kind === 'sent' && d.p2.sents.indexOf(i) < 0) { d.p2.sents.push(i); changed = true; }
+    else if (kind === 'book' && d.p2.book.indexOf(i) < 0) { d.p2.book.push(i); changed = true; }
+    else if (kind === 'warm' && d.p1.warm[i] && !d.p1.warm[i].ok) { d.p1.warm[i].ok = true; changed = true; }
+    else if (kind === 'hello' && !d.p1.said) { d.p1.said = true; changed = true; }
+    if (!changed) return;
+    G.save();
+    setTimeout(() => { if (SESSION) repaint({ keepScroll: true }); }, 900);
+  }
+
   function handleAct(el) {
     const act = el.dataset.act;
     if (!SESSION) return false;
     const d = draft();
+    if (act === 'say') {
+      const kind = el.dataset.kind, i = Number(el.dataset.i || 0);
+      if (kind === 'hello' && (d.p1.w === null || d.p1.m === null || d.p1.wd === null)) {
+        G.toast('날씨·기분·요일을 모두 골라요'); return true;
+      }
+      const t = sayTargetOf(kind, i);
+      const text = String(el.dataset.text || (t && t.text) || '').trim();
+      if (!text) return true;
+      G.startSay({ text: text, lang: t ? t.lang : SESSION.lang, key: (t && t.key) || ('c-' + kind + '-' + i), btn: el },
+        { onPass: () => sayPassed(kind, i) });
+      return true;
+    }
     if (act === 'period') {
       const n = Number(el.dataset.n);
       if (n > stageProgress() && n > 1) {

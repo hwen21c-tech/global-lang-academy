@@ -174,6 +174,9 @@
       paint({ keepScroll: true });
       return true;
     }
+    if (act === 'say-close') { G.stopSay(); return true; }
+    if (act === 'say-done') { G.finishSay(); return true; }
+    if (act === 'say-again') { G.sayAgain(); return true; }
     if (act === 'reset') {
       const k = G.S.kids[el.dataset.kid];
       if (!k) return true;

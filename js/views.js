@@ -856,6 +856,7 @@ window.V = (function () {
           '<span class="times">' + (w.fixed ? '✓ 고침' : (w.times || 1) + '번') + '</span></div>' +
         '<div class="wi-foot"><span class="tiny muted">' + flag(w.lang) + ' ' + esc(w.at || '') + ' · 정답 ' + esc(w.answer) + '</span>' +
           '<span class="row" style="gap:6px">' +
+            '<button class="say-mini" data-act="wrong-mic" data-id="' + w.id + '" type="button" aria-label="따라 말하기">🎤</button>' +
             '<button class="btn sm ghost" data-act="wrong-say" data-id="' + w.id + '" type="button">🔊</button>' +
             '<button class="btn sm ghost" data-act="wrong-del" data-id="' + w.id + '" type="button">지우기</button>' +
           '</span></div>' +
@@ -926,7 +927,8 @@ window.V = (function () {
     return '<div class="period-card">' +
       '<div class="kicker">' + flag(q.lang) + ' ' + (RV.i + 1) + ' / ' + RV.qs.length + ' 문제 · 맞힌 ' + RV.score + '</div>' +
       '<div class="quiz-q">' + q.prompt + '</div>' +
-      '<div class="row" style="margin-top:6px"><button class="btn sm soft" data-act="rv-say" type="button">🔊 다시 듣기</button></div>' +
+      '<div class="row" style="margin-top:6px"><button class="btn sm soft" data-act="rv-say" type="button">🔊 다시 듣기</button>' +
+        '<button class="btn sm ghost" data-act="rv-mic" type="button">🎤 말해보기</button></div>' +
       '<div class="opts">' + q.opts.map((o, i) =>
         '<button class="opt" data-act="rv-answer" data-i="' + i + '" type="button">' + esc(o.label) + '</button>').join('') + '</div>' +
       '<div class="feedback ' + (RV.fbClass || '') + '">' + esc(RV.fb || '') + '</div>' +
@@ -977,6 +979,9 @@ window.V = (function () {
         '</div>' +
         '<div class="row" style="justify-content:center;margin-top:10px">' +
           '<button class="btn sm ghost" data-act="radio-auto" type="button" style="color:#FFF7EA;border-color:rgba(255,255,255,.3)">' + (r.auto ? '🔁 자동 이어듣기 켜짐' : '➡️ 자동 이어듣기 꺼짐') + '</button>' +
+        '</div>' +
+        '<div class="row" style="justify-content:center;margin-top:6px">' +
+          '<button class="btn sm" data-act="radio-mic" type="button" style="background:#FFF6E9;color:#B4553F">🎤 따라 말해보기</button>' +
         '</div>' +
       '</div>' +
       '<div class="track-list">' + tracks.slice(0, 24).map((x, i) =>
@@ -1391,6 +1396,12 @@ window.V = (function () {
     if (act === 'rv-start-wrong') { RV.tab = 'quiz'; startReview('wrong'); return true; }
     if (act === 'rv-restart') { startReview('due'); return true; }
     if (act === 'rv-say') { const q = RV.qs[RV.i]; if (q) G.speak(q.audio, q.lang, { rate: 0.95 }); return true; }
+    if (act === 'rv-mic') {
+      const q = RV.qs[RV.i];
+      if (!q || !q.audio) return true;
+      G.startSay({ text: q.audio, lang: q.lang, key: 'rv-' + RV.i, btn: el });
+      return true;
+    }
     if (act === 'rv-answer') {
       const q = RV.qs[RV.i];
       if (!q) return true;
@@ -1422,6 +1433,11 @@ window.V = (function () {
       if (w) G.speak(w.w || w.answer, w.lang, { rate: 0.9 });
       return true;
     }
+    if (act === 'wrong-mic') {
+      const w = (G.kid().review.wrong || []).filter(x => x.id === el.dataset.id)[0];
+      if (w) G.startSay({ text: w.w || w.answer, lang: w.lang, key: 'wrong-' + w.id, btn: el });
+      return true;
+    }
     if (act === 'wrong-del') {
       const k = G.kid();
       k.review.wrong = k.review.wrong.filter(x => x.id !== el.dataset.id);
@@ -1444,6 +1460,13 @@ window.V = (function () {
     if (act === 'radio-prev') { stopRadio(); RADIO.idx = Math.max(0, RADIO.idx - 1); repaint({ keepScroll: true }); return true; }
     if (act === 'radio-go') { stopRadio(); RADIO.idx = Number(el.dataset.i); repaint({ keepScroll: true }); radioPlay(); return true; }
     if (act === 'radio-auto') { RADIO.auto = !RADIO.auto; repaint({ keepScroll: true }); return true; }
+    if (act === 'radio-mic') {
+      const r = RADIO;
+      const tracks = radioTracks(r.lang);
+      const tr = tracks[r.idx % tracks.length];
+      if (tr) G.startSay({ text: tr.text, lang: tr.lang, key: 'radio-' + (r.idx % tracks.length), btn: el });
+      return true;
+    }
 
     if (act === 'pay') { window.APP.payClaim(el.dataset.kid, el.dataset.claim); return true; }
     return false;
