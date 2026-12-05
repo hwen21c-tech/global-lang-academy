@@ -114,6 +114,7 @@
   /* ------------------------------------------------------------ 프로필 · 반 */
   function switchKid(id) {
     if (!G.S.kids[id]) return;
+    G.stopSay();
     V.stopRadio();
     G.S.active = id;
     G.save();
@@ -125,6 +126,7 @@
   }
   function setBand(to) {
     if (!G.BANDS[to]) return;
+    G.stopSay();
     const k = G.kid();
     k.band = to;
     k.draft = null;
@@ -265,7 +267,7 @@
     $$('.modal').forEach(m => {
       m.addEventListener('click', e => { if (e.target === m) G.closeModal(m.id); });
     });
-    window.addEventListener('hashchange', () => paint());
+    window.addEventListener('hashchange', () => { G.stopSay(); paint(); });
     window.addEventListener('resize', () => {
       if (C.SESSION && C.SESSION.period === 3 && (location.hash || '').indexOf('#/class/') === 0) C.afterPaint();
     });

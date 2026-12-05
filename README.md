@@ -113,7 +113,7 @@ js/views.js       로비 · 단원 · 여권 · 파닉스 연습실 · 그림책
 js/class.js       4교시 엔진 · 퀴즈 12/16 · 짝 맞추기 · 따라쓰기 · 롤플레이 STT
 js/app.js         라우팅 · 이벤트 · 시작
 manifest.json     PWA 매니페스트
-sw.js             앱 껍데기 오프라인 캐시(gla-v15)
+sw.js             앱 껍데기 오프라인 캐시(gla-v16)
 icons/            192 · 512 · maskable
 ```
 

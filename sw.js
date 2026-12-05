@@ -1,4 +1,4 @@
-/* 글로벌 언어유치원 — 서비스워커 (네트워크 직통판 v15, 2026-12-05)
+/* 글로벌 언어유치원 — 서비스워커 (네트워크 직통판 v16, 2026-12-05)
    규칙 — 스튜디오 v2·1초 체커와 같은 방식
    · 화면(HTML)은 캐시에서 먼저 주지 않는다. navigate / .html 은 `fetch(req, { cache: 'no-store' })` 로
      네트워크에서 바로 받고, 오프라인일 때만 마지막으로 받아 둔 화면(비상 폴백)을 준다.
@@ -6,20 +6,20 @@
    · js·css 는 네트워크 직통(no-store) → 실패 시 캐시. 배포 직후 옛 스크립트가 섞이지 않게.
    · 이미지·아이콘·manifest 는 캐시 우선(거의 안 바뀐다 · 데이터를 아낀다).
    · /api/* · /data/* 는 가로채지 않는다. 캐시 버전이 올라가면 activate 에서 이 앱의 옛 캐시만 지운다. */
-const CACHE = 'gla-v15';
+const CACHE = 'gla-v16';
 const PREFIX = 'gla-';
 /* install 에서 미리 담는 것 — 화면(HTML)은 넣지 않는다. */
 const ASSETS = [
-  './css/app.css?v=1205o',
-  './js/data.js?v=1205o',
-  './js/stories.js?v=1205o',
-  './js/scene.js?v=1205o',
-  './js/pron.js?v=1205o',
-  './js/core.js?v=1205o',
-  './js/songs.js?v=1205o',
-  './js/views.js?v=1205o',
-  './js/class.js?v=1205o',
-  './js/app.js?v=1205o',
+  './css/app.css?v=1205p',
+  './js/data.js?v=1205p',
+  './js/stories.js?v=1205p',
+  './js/scene.js?v=1205p',
+  './js/pron.js?v=1205p',
+  './js/core.js?v=1205p',
+  './js/songs.js?v=1205p',
+  './js/views.js?v=1205p',
+  './js/class.js?v=1205p',
+  './js/app.js?v=1205p',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png'

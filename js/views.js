@@ -1326,7 +1326,7 @@ window.V = (function () {
     }
 
     /* ---- 복습·라디오 ---- */
-    if (act === 'rv-tab') { stopRadio(); stopSong(); RV.tab = el.dataset.tab; repaint({ keepScroll: true }); return true; }
+    if (act === 'rv-tab') { G.stopSay(); stopRadio(); stopSong(); RV.tab = el.dataset.tab; repaint({ keepScroll: true }); return true; }
     if (act === 'rsong-lang') { stopSong(); RS.lang = el.dataset.lang; RS.id = null; RS.blank = null; repaint({ keepScroll: true }); return true; }
     if (act === 'rsong-pick') {
       stopSong();

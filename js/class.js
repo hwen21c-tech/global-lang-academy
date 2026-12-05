@@ -1298,6 +1298,7 @@ window.C = (function () {
         if (n === 2 && !periodDone(1)) { G.toast('1교시를 먼저 마쳐요'); return true; }
       }
       stopSong();
+      G.stopSay();
       SESSION.period = n;
       repaint();
       return true;
