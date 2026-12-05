@@ -1,6 +1,6 @@
 /* =====================================================================
    글로벌 언어유치원 v2 · class
-   4교시 수업 엔진 (분량 2배) · 퀴즈 8~10 · 짝 맞추기 · 따라쓰기 · 롤플레이 STT
+   4교시 수업 엔진 (분량 2배) · 퀴즈 12/16 · 짝 맞추기 · 따라쓰기 · 롤플레이 STT
    ===================================================================== */
 window.C = (function () {
   'use strict';
@@ -347,12 +347,13 @@ window.C = (function () {
 
   function renderClass() {
     const L = LANGS[SESSION.lang], t = D.teachers[SESSION.lang], u = unit(), b = BANDS[bandOf()];
-    const idx = L.units.indexOf(u) + 1;
+    const stepList = G.stepUnits(SESSION.lang);
+    const idx = stepList.indexOf(u) + 1;
     const note = G.voiceNote(SESSION.lang);
     const meta = G.speedMeta(SESSION.lang);
     const where = u.spd && meta
       ? '⚡ 스피드 Day ' + u.day + ' / ' + meta.total + ' · ' + esc(u.title.replace(/^Day \d+ · /, ''))
-      : esc(u.title) + ' · ' + idx + '/' + L.units.length + '단원';
+      : esc(u.title) + ' · ' + idx + '/' + stepList.length + '단원';
     let inner = '';
     if (SESSION.period === 1) inner = period1HTML();
     else if (SESSION.period === 2) inner = period2HTML();

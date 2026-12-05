@@ -593,6 +593,7 @@ window.G = (function () {
         if (p && p.catch) p.catch(() => fail());
       };
       playAt(0);
+      try { document.body.dataset.tts = 'online'; } catch (e) { /* noop */ }
       return true;
     } catch (e) { return false; }
   }
@@ -606,6 +607,7 @@ window.G = (function () {
       u.pitch = (o && o.pitch) || 1.04;
       const v = voiceFor(u.lang);
       if (v) u.voice = v;
+      try { document.body.dataset.tts = v ? 'device' : 'device-default'; } catch (e) { /* noop */ }
       if (o && o.onend) u.onend = o.onend;
       if (o && o.onerror) u.onerror = o.onerror;
       window.speechSynthesis.speak(u);

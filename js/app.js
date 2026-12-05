@@ -170,7 +170,7 @@
     if (act === 'pron') {
       G.setPron(!G.pronOn());
       G.applyPronBody();
-      G.toast(G.pronOn() ? '🔤 한글 읽기를 켰어요' : '🔤 한글 읽기를 깠어요 — 글자만 보고 읽어요');
+      G.toast(G.pronOn() ? '🔤 한글 읽기를 켰어요' : '🔤 한글 읽기를 껐어요 — 글자만 보고 읽어요');
       paint({ keepScroll: true });
       return true;
     }
