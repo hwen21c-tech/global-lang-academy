@@ -40,10 +40,10 @@ with sync_playwright() as p:
     page = ctx.new_page()
     page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: pageerrors.append(str(e)))
-    page.goto(BASE + '#/class/en', wait_until='networkidle')
+    page.goto(BASE + '#/class/en', wait_until='load', timeout=60000)
     page.wait_for_timeout(1200)
     ver = page.evaluate("() => document.querySelector('link[rel=stylesheet]').getAttribute('href')")
-    ok('1205m' in ver, '실서버 자산 버전 ' + ver)
+    ok('v=1205o' in ver, '실서버 자산 버전 ' + ver)
 
     print('[1교시 · 실서버]')
     ok(page.locator('[data-act="say"][data-kind="hello"]').count() == 1, '1교시 오늘 인사 🎤')

@@ -707,7 +707,7 @@ window.G = (function () {
     const st = sayPart('sayStars');
     if (st) st.innerHTML = '<div class="stars">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</div>' +
       '<div class="sp-pct">일치율 ' + pct + '% · ' + fb + '</div>';
-    sayNote(stars === 3 ? '잘했어요! 다음 낱말도 해 볼까요?' : '', stars === 3 ? 'ok' : '');
+    sayNote(stars === 3 ? '잘했어요!' : '', stars === 3 ? 'ok' : '');
     if (stars === 3) chimeGood(); else chimeSoft();
     if (ratio >= 0.4 && SAY.hooks && typeof SAY.hooks.onPass === 'function') {
       try { SAY.hooks.onPass({ ratio: ratio, stars: stars, heard: heard }); } catch (e) { /* noop */ }
