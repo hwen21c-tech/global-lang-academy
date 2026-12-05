@@ -460,6 +460,14 @@ window.G = (function () {
   function makeUnitBook(lang, u) {
     if (u.spd) return speedUnitBook(lang, u);
     const w = wordPack(lang, u, 'elem');
+    /* 손으로 쓴 단원 문장이 넉 장 이상이면 그 문장으로 그림책을 만든다 (문법이 자연스럽다) */
+    if (u.sents && u.sents.length >= 4) {
+      const emos = [w[0] && w[0].emoji, w[1] && w[1].emoji, w[2] && w[2].emoji, '😊'];
+      const panels = u.sents.slice(0, 4).map((p, i) => ({ em: emos[i] || '📖', s: p[0], ko: p[1] }));
+      const out = { id: 'u:' + lang + ':' + u.id, lang: lang, title: u.title, sub: u.word + ' · ' + cleanKo(u.wordKo), cover: panels[0].em, unitId: u.id, panels: panels };
+      if (window.SCN) panels.forEach((p, i) => { p.scene = window.SCN.forWord({ em: p.em, ko: p.ko, i: i }); });
+      return out;
+    }
     const w0 = w[0], w1 = w[1] || w[0], w2 = w[2] || w[1] || w[0];
     let panels;
     if (lang === 'ja') {

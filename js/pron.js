@@ -203,6 +203,7 @@ window.GLA_PRON = (function () {
     "goat": "고우트",
     "going": "고잉",
     "good": "굿",
+    "morning": "모닝",
     "grandma": "그랜마",
     "grandpa": "그랜드파",
     "grape": "그레이프",

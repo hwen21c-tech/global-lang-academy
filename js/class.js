@@ -513,7 +513,7 @@ window.C = (function () {
       }).join('') + '</div>';
 
     const ok = periodDone(2);
-    return teacherBubble(lessonWord(SESSION.lang, u), '오늘은 ‘' + G.cleanKo(u.wordKo) + '’를 배워요.') +
+    return teacherBubble(lessonWord(SESSION.lang, u), '오늘은 ‘' + G.cleanKo(u.wordKo) + '’' + (G.josa(G.cleanKo(u.wordKo), '을', '를')) + ' 배워요.') +
       '<div class="period-card">' +
         '<h2>📖 2교시 · 핵심 수업</h2>' +
         '<p class="lead">' + esc(u.title) + ' · ' + BANDS[band].emoji + ' ' + BANDS[band].name + ' 분량 (' + (band === 'pre' ? '낱말 10 · 문장 4 · 그림책 4컷' : '낱말 12 · 문장 6 · 그림책 4컷') + ')</p>' +
