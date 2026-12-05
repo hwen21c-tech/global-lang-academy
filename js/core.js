@@ -567,9 +567,10 @@ window.G = (function () {
       stopAudio();
       const chunks = ttsChunks(text);
       let settled = false;
-      const fail = () => {
+      const fail = (code) => {
         if (settled) return;
         settled = true;
+        try { document.body.dataset.ttsErr = String(code || 'x'); } catch (e) { /* noop */ }
         TTS.fails++;
         if (TTS.fails >= 3) TTS.off = true;
         TTS.audio = null;
@@ -588,10 +589,10 @@ window.G = (function () {
         a.preload = 'auto';
         TTS.audio = a;
         a.onended = () => playAt(i + 1);
-        a.onerror = fail;
+        a.onerror = () => fail(a.error ? a.error.code : 'err');
         let p = null;
-        try { p = a.play(); } catch (e) { fail(); return; }
-        if (p && p.then) p.then(() => { try { document.body.dataset.tts = 'online'; } catch (e) { /* noop */ } }).catch(() => fail());
+        try { p = a.play(); } catch (e) { fail('throw'); return; }
+        if (p && p.then) p.then(() => { try { document.body.dataset.tts = 'online'; } catch (e) { /* noop */ } }).catch(e2 => fail((e2 && e2.name) || 'play'));
       };
       playAt(0);
       return true;
