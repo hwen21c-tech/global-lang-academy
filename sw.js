@@ -10,16 +10,16 @@ const CACHE = 'gla-v12';
 const PREFIX = 'gla-';
 /* install 에서 미리 담는 것 — 화면(HTML)은 넣지 않는다. */
 const ASSETS = [
-  './css/app.css?v=1205g',
-  './js/data.js?v=1205g',
-  './js/stories.js?v=1205g',
-  './js/scene.js?v=1205g',
-  './js/pron.js?v=1205g',
-  './js/core.js?v=1205g',
-  './js/songs.js?v=1205g',
-  './js/views.js?v=1205g',
-  './js/class.js?v=1205g',
-  './js/app.js?v=1205g',
+  './css/app.css?v=1205h',
+  './js/data.js?v=1205h',
+  './js/stories.js?v=1205h',
+  './js/scene.js?v=1205h',
+  './js/pron.js?v=1205h',
+  './js/core.js?v=1205h',
+  './js/songs.js?v=1205h',
+  './js/views.js?v=1205h',
+  './js/class.js?v=1205h',
+  './js/app.js?v=1205h',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png'

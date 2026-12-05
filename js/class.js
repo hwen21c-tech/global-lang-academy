@@ -397,15 +397,15 @@ window.C = (function () {
         '<div class="kicker" style="margin-top:10px">① 오늘 날씨</div>' +
         '<div class="pick-grid">' + M.weather.map((w, i) =>
           '<button class="pick' + (d.p1.w === i ? ' on' : '') + '" data-act="weather" data-i="' + i + '" type="button">' +
-            '<span class="em">' + w.emoji + '</span><span><b>' + esc(w.text) + '</b><span>' + esc(w.kr) + '</span></span></button>').join('') + '</div>' +
+            '<span class="em">' + w.emoji + '</span><span><b>' + esc(w.text) + '</b>' + G.pronTag(w.text, SESSION.lang) + '<span>' + esc(w.kr) + '</span></span></button>').join('') + '</div>' +
         '<div class="kicker" style="margin-top:12px">② 오늘 기분</div>' +
         '<div class="pick-grid">' + M.mood.map((mo, i) =>
           '<button class="pick' + (d.p1.m === i ? ' on' : '') + '" data-act="mood" data-i="' + i + '" type="button">' +
-            '<span class="em">' + mo.emoji + '</span><span><b>' + esc(mo.text) + '</b><span>' + esc(mo.kr) + '</span></span></button>').join('') + '</div>' +
+            '<span class="em">' + mo.emoji + '</span><span><b>' + esc(mo.text) + '</b>' + G.pronTag(mo.text, SESSION.lang) + '<span>' + esc(mo.kr) + '</span></span></button>').join('') + '</div>' +
         '<div class="kicker" style="margin-top:12px">③ 오늘 요일</div>' +
         '<div class="weekday-grid">' + W.names.map((n, i) =>
           '<button class="wd' + (d.p1.wd === i ? ' on' : '') + (i === wdNow ? ' today' : '') + '" data-act="weekday" data-i="' + i + '" type="button">' +
-            '<b>' + esc(W.ko[i]) + '</b><span>' + esc(n) + '</span></button>').join('') + '</div>' +
+            '<b>' + esc(W.ko[i]) + '</b><span>' + esc(n) + '</span>' + G.pronTag(n, SESSION.lang) + '</button>').join('') + '</div>' +
         '<div class="row" style="margin-top:14px">' +
           '<button class="btn primary wide" data-act="said-hello" type="button">🗣 따라 말했어요</button>' +
         '</div>' +
@@ -432,7 +432,7 @@ window.C = (function () {
     const nq = ensureNum(), band = bandOf();
     const chips = window.SONGLAB.NUM_WORDS[SESSION.lang].map(w =>
       '<button class="wchip numchip" data-speak="numword" data-i="' + (w.n - 1) + '" type="button">' +
-        '<b>' + w.n + '</b> ' + esc(w.w) + (w.sub ? ' <span class="tiny muted">' + esc(w.sub) + '</span>' : '') + '</button>').join('');
+        '<b>' + w.n + '</b> ' + esc(w.w) + (w.sub ? ' <span class="tiny muted">' + esc(w.sub) + '</span>' : '') + G.pronTag(w.w, SESSION.lang) + '</button>').join('');
     return '<div class="kicker" style="margin-top:16px">⑤ 🔢 1분 외국어 숫자 세기</div>' +
       '<div class="tiny muted" style="margin-top:2px;word-break:keep-all">' +
         (band === 'pre' ? '그림을 세어 봐요' : '외국어로 셈해 봐요') + ' · 안 풀고 넘어가도 돼요 · 맞힌 문제 ' + (nq.ok || 0) + '개 · 숫자 카드를 누르면 그 나라 말로 읽어 줘요.</div>' +
