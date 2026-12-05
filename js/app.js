@@ -26,6 +26,7 @@
     const keep = opts && opts.keepScroll;
     const y = window.scrollY;
     updateTop();
+    G.applyPronBody();
     const h = (location.hash || '#/lobby').replace(/^#\/?/, '');
     const parts = h.split('/').filter(Boolean);
     const name = parts[0] || 'lobby';
@@ -158,6 +159,21 @@
     if (act === 'set-band') { setBand(el.dataset.band); return true; }
     if (act === 'switch-kid') { switchKid(el.dataset.id); return true; }
     if (act === 'pay') { payClaim(el.dataset.kid, el.dataset.claim); return true; }
+    if (act === 'rate') {
+      const v = Number(el.dataset.v);
+      G.setRate(v);
+      G.toast('말하기 속도 · ' + G.rateLabel(G.rateOf()));
+      paint({ keepScroll: true });
+      if (C.SESSION && /#\/class\//.test(location.hash || '')) return true;
+      return true;
+    }
+    if (act === 'pron') {
+      G.setPron(!G.pronOn());
+      G.applyPronBody();
+      G.toast(G.pronOn() ? '🔤 한글 읽기를 켰어요' : '🔤 한글 읽기를 깠어요 — 글자만 보고 읽어요');
+      paint({ keepScroll: true });
+      return true;
+    }
     if (act === 'reset') {
       const k = G.S.kids[el.dataset.kid];
       if (!k) return true;
@@ -195,9 +211,11 @@
     if (!sel) return;
     const k = G.S.kids[sel.dataset.kid];
     if (!k) return;
-    k.rate = Number(sel.value) || 1;
+    const want = Number(sel.value);
+    const hit = G.RATES.filter(x => x.v === Number(want.toFixed(2)))[0];
+    k.rate = hit ? hit.v : G.RATE_DEFAULT;
     G.save();
-    G.toast('말하기 속도를 ' + k.rate.toFixed(2) + 'x로 바꿨어요');
+    G.toast('말하기 속도를 ' + G.rateLabel(k.rate));
   });
 
   document.addEventListener('input', e => {
@@ -216,6 +234,7 @@
   /* ------------------------------------------------------------ 시작 */
   function boot() {
     updateTop();
+    G.applyPronBody();
     V.renderProfileModal();
     if ('serviceWorker' in navigator) {
       // 네트워크 직통 갱신: sw.js 는 HTTP 캐시에서 읽지 않고(updateViaCache: 'none'), 열 때마다 새 버전을 확인한다.

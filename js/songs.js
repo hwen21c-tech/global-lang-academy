@@ -1,7 +1,7 @@
 /* =====================================================================
    글로벌 언어유치원 v4 · songs & numbers
    🔢 외국어 숫자 세기(1~10 · 유아반 세기 / 초등반 덧셈·뺄셈)
-   🎵 영·일·중 3개국 동요 9곡(Sing Along 가사 · 초등반 빈칸 채우기)
+   🎵 영·일·중 3개국 동요 15곡(Sing Along 가사 · 초등반 빈칸 채우기)
    class.js(1·4교시)와 views.js(🔁 복습)가 같은 데이터를 함께 쓴다.
    ===================================================================== */
 window.SONGLAB = (function () {
@@ -335,7 +335,92 @@ window.SONGLAB = (function () {
         { line: 0, word: '星期一', opts: ['星期一', '星期日', '星期五'], ko: '월요일' },
         { line: 4, word: '七天', opts: ['七天', '三天', '十天'], ko: '7일' }
       ]
-    }
+    },
+    /* ---------------- 4차 추가 동요 ---------------- */
+    {
+      id: 'en-row', lang: 'en', em: '🛶', title: 'Row, Row, Row Your Boat', ko: '노를 저어요',
+      note: '천천히 노 젓는 리듬 동요',
+      lines: [
+        { t: 'Row, row, row your boat,', ko: '노를 저어 저어 배를 저어요,' },
+        { t: 'Gently down the stream.', ko: '살살 시냇물을 따라가요.' },
+        { t: 'Merrily, merrily, merrily, merrily,', ko: '즐겁게 즐겁게 즐겁게 즐겁게,' },
+        { t: 'Life is but a dream.', ko: '인생은 한낱 꿈이래요.' }
+      ],
+      blanks: [
+        { line: 0, word: 'boat', opts: ['boat', 'bus', 'bike'], ko: '배' },
+        { line: 1, word: 'Gently', opts: ['Gently', 'Quickly', 'Loudly'], ko: '살살' }
+      ]
+    },
+    {
+      id: 'en-macdonald', lang: 'en', em: '🐄', title: 'Old MacDonald Had a Farm', ko: '맥도널드 농장',
+      note: '동물 소리를 따라 하는 농장 동요',
+      lines: [
+        { t: 'Old MacDonald had a farm, E-I-E-I-O!', ko: '옛날 맥도널드 할아버지 농장이 있었어요, 이-아이-이-아이-오!' },
+        { t: 'And on his farm he had a cow, E-I-E-I-O!', ko: '그 농장에는 소가 있었어요, 이-아이-이-아이-오!' },
+        { t: 'With a moo moo here and a moo moo there,', ko: '여기서 음매 음매, 저기서 음매 음매,' },
+        { t: 'Here a moo, there a moo, everywhere a moo moo.', ko: '여기도 음매, 저기도 음매, 어디서나 음매 음매.' },
+        { t: 'Old MacDonald had a farm, E-I-E-I-O!', ko: '옛날 맥도널드 할아버지 농장이 있었어요, 이-아이-이-아이-오!' }
+      ],
+      blanks: [
+        { line: 0, word: 'farm', opts: ['farm', 'park', 'shop'], ko: '농장' },
+        { line: 1, word: 'cow', opts: ['cow', 'cat', 'duck'], ko: '소' }
+      ]
+    },
+    {
+      id: 'ja-kuri', lang: 'ja', em: '🌰', title: 'おおきな くりの きの したで', ko: '큰 밤나무 아래에서',
+      note: '손으로 동그라미를 그리며 부르는 동요',
+      lines: [
+        { t: 'おおきな くりの きの したで', ko: '큰 밤나무 아래에서' },
+        { t: 'あなたと わたし なかよく あそびましょう', ko: '너와 나 사이좋게 놀아요' },
+        { t: 'おおきな くりの きの したで', ko: '큰 밤나무 아래에서' }
+      ],
+      blanks: [
+        { line: 0, word: 'くりの', opts: ['くりの', 'ももの', 'りんごの'], ko: '밤' },
+        { line: 1, word: 'なかよく', opts: ['なかよく', 'はやく', 'しずかに'], ko: '사이좋게' }
+      ]
+    },
+    {
+      id: 'ja-haru', lang: 'ja', em: '🌸', title: 'はるが きた', ko: '봄이 왔어요',
+      note: '봄 낱말을 익히는 짧은 동요',
+      lines: [
+        { t: 'はるが きた はるが きた', ko: '봄이 왔어요 봄이 왔어요' },
+        { t: 'どこに きた', ko: '어디에 왔을까' },
+        { t: 'やまに きた さとに きた', ko: '산에 왔어요 마을에 왔어요' },
+        { t: 'のにも きた はるが きた', ko: '들에도 왔어요 봄이 왔어요' }
+      ],
+      blanks: [
+        { line: 0, word: 'はる', opts: ['はる', 'なつ', 'ふゆ'], ko: '봄' },
+        { line: 2, word: 'やま', opts: ['やま', 'うみ', 'かわ'], ko: '산' }
+      ]
+    },
+    {
+      id: 'zh-shengri', lang: 'zh', em: '🎂', title: '祝你生日快乐', ko: '생일 축하 노래',
+      note: '생일에 꼭 부르는 노래',
+      lines: [
+        { t: '祝你生日快乐', ko: '생일 축하해요' },
+        { t: '祝你生日快乐', ko: '생일 축하해요' },
+        { t: '祝你生日快乐', ko: '생일 축하해요' },
+        { t: '祝你永远快乐', ko: '언제나 행복하길 바라요' }
+      ],
+      blanks: [
+        { line: 0, word: '生日', opts: ['生日', '新年', '早安'], ko: '생일' },
+        { line: 3, word: '快乐', opts: ['快乐', '高兴', '开心'], ko: '즐거운' }
+      ]
+    },
+    {
+      id: 'zh-duck', lang: 'zh', em: '🦆', title: '数鸭子', ko: '오리 세기',
+      note: '하나 둘 셋, 오리를 세는 동요',
+      lines: [
+        { t: '门前大桥下', ko: '대문 앞 큰 다리 아래' },
+        { t: '游过一群鸭', ko: '오리 떼가 헤엄쳐 가요' },
+        { t: '快来快来数一数', ko: '어서 와서 세어 봐요' },
+        { t: '二四六七八', ko: '둘 넷 여섯 일곱 여덟' }
+      ],
+      blanks: [
+        { line: 1, word: '鸭', opts: ['鸭', '猫', '鱼'], ko: '오리' },
+        { line: 3, word: '七八', opts: ['七八', '三四', '九十'], ko: '일곱 여덟' }
+      ]
+    },
   ];
 
   const byId = id => SONGS.filter(s => s.id === id)[0] || null;
@@ -375,7 +460,7 @@ window.SONGLAB = (function () {
     const idx = st && st.idx != null ? st.idx : -1;
     const lines = song.lines.map((l, i) =>
       '<button class="song-line' + (i === idx ? ' on' : '') + (idx >= 0 && i < idx ? ' sung' : '') + '" data-act="' + p.line + '" data-i="' + i + '" type="button">' +
-        '<span class="sl-t">' + esc(l.t) + '</span><span class="sl-k">' + esc(l.ko) + '</span>' +
+        '<span class="sl-t">' + esc(l.t) + '</span>' + (window.G ? window.G.pronTag(l.t, song.lang) : '') + '<span class="sl-k">' + esc(l.ko) + '</span>' +
       '</button>').join('');
     return '<div class="song-card" id="' + esc(p.box) + '">' +
       '<div class="song-head"><span class="song-em">' + song.em + '</span>' +

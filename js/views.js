@@ -283,7 +283,7 @@ window.V = (function () {
         const weeks = chunk(units, size);
         return '<div class="sec' + (secOpen ? ' open' : '') + '">' +
           '<button class="sec-head" data-act="sec" data-sec="' + secKey + '" type="button">' +
-            '<span class="level-badge">' + (sec.id === 'L1' ? 'L1' : sec.id === 'L2' ? 'L2' : sec.id === 'L3' ? 'L3' : sec.id === 'L4' ? 'L4' : sec.id === 'L5' ? 'L5' : sec.id === 'L6' ? 'L6' : sec.id === 'kana' ? 'あ' : sec.id === 'daku' ? 'が' : sec.id === 'talk' ? '💬' : sec.id === 'tone' ? 'ˉˊˇˋ' : '•') + '</span>' +
+            '<span class="level-badge">' + ({ L1: 'L1', L2: 'L2', L3: 'L3', L4: 'L4', L5: 'L5', L6: 'L6', L7: 'L7', L8: 'L8', kana: 'あ', daku: 'が', talk: '💬', tone: 'ˉˊˇˋ', topic: '🏠' }[sec.id] || '•') + '</span>' +
             '<span class="nm"><b>' + esc(sec.name) + '</b><span>' + esc(sec.hint) + ' · ' + doneN + '/' + unitsAll.length + '</span></span>' +
             '<span class="chev">▼</span>' +
           '</button>' +
@@ -302,7 +302,7 @@ window.V = (function () {
               (wOpen ? '<div class="week-body">' + wk.map(u =>
                 '<button class="unit-row" data-act="unit" data-lang="' + lang + '" data-unit="' + esc(u.id) + '" type="button">' +
                   '<span class="g">' + esc(String(u.glyph).length > 5 ? String(u.glyph).slice(0, 5) : u.glyph) + '</span>' +
-                  '<span class="t"><b>' + esc(u.word) + ' · ' + esc(G.cleanKo(u.wordKo)) + '</b><span>' + esc(u.title) + '</span></span>' +
+                  '<span class="t"><b>' + esc(u.word) + ' · ' + esc(G.cleanKo(u.wordKo)) + '</b>' + G.pronTag(u.word, lang) + '<span>' + esc(u.title) + '</span></span>' +
                   (dn.indexOf(u.id) >= 0 ? '<span class="ok">✓</span>' : '<span class="todo">▶</span>') +
                 '</button>').join('') + '</div>' : '') +
             '</div>';
@@ -347,7 +347,8 @@ window.V = (function () {
     const head = '' +
       '<div class="page-head"><div><h1>🔤 파닉스·음가</h1><div class="sub">영·일·중 기초 음가 무한 반복 연습실</div></div></div>' +
       '<div class="lang-tabs">' + LKEYS.map(l =>
-        '<button class="' + (l === lang ? 'on' : '') + '" data-act="ph-lang" data-lang="' + l + '" type="button">' + flag(l) + ' ' + LANGS[l].name + '</button>').join('') + '</div>';
+        '<button class="' + (l === lang ? 'on' : '') + '" data-act="ph-lang" data-lang="' + l + '" type="button">' + flag(l) + ' ' + LANGS[l].name + '</button>').join('') + '</div>' +
+      G.soundBar();
     if (G.course() === 'speed') {
       return head + courseSwitch('phonics') + speedListHTML(lang);
     }
@@ -638,6 +639,7 @@ window.V = (function () {
       '<div class="page-head"><div><h1>📖 그림책</h1><div class="sub">직접 그린 SVG 동화 삽화 · ' + stories.length + '권 (+배운 낱말 그림책) · ' + readN + '권 읽음</div></div></div>' +
       '<div class="lang-tabs">' + LKEYS.map(l =>
         '<button class="' + (l === lang ? 'on' : '') + '" data-act="book-lang" data-lang="' + l + '" type="button">' + flag(l) + ' ' + LANGS[l].name + ' ' + G.themeBooks(l).length + '권</button>').join('') + '</div>' +
+      G.soundBar() +
       '<div class="stage-chips">' + stages.map(s => {
         const n = s.id ? stories.filter(b => b.stage === s.id).length : stories.length;
         return '<button class="stage-chip' + (stage === s.id ? ' on' : '') + '" data-act="book-stage" data-stage="' + s.id + '" type="button">' + s.emoji + ' ' + esc(s.name) + ' <b>' + n + '</b></button>';
@@ -676,10 +678,12 @@ window.V = (function () {
       '<div class="page-head"><div><h1>📖 ' + esc(b.title) + '</h1><div class="sub">' + flag(b.lang) + ' ' + esc(b.sub || '') +
         (b.stageName ? ' · ' + esc(b.stageName) : '') + ' · ' + (i + 1) + '/' + b.panels.length + '컷</div></div>' +
       '<button class="back-btn" data-act="book-close" type="button">← 서가</button></div>' +
+      G.soundBar() +
       '<div class="reader">' +
         '<div class="read-panel art">' + art + '</div>' +
         '<div class="read-text">' +
           '<div class="line">' + esc(p.s) + '</div>' +
+          G.pronTag(p.s, b.lang) +
           '<div class="ko">' + esc(p.ko) + '</div>' +
         '</div>' +
         '<div class="row" style="justify-content:center;margin-top:10px">' +
@@ -717,6 +721,7 @@ window.V = (function () {
         '<div class="stat"><b>' + wrongs.filter(w => !w.fixed).length + '</b><span>오답 노트</span></div>' +
         '<div class="stat"><b>' + learned.length + '</b><span>배운 낱말</span></div>' +
       '</div>' +
+      G.soundBar() +
       '<div class="lang-tabs wrap">' + [['quiz', '🧠 복습 퀴즈'], ['wrong', '📕 오답 노트'], ['radio', '🎧 라디오'], ['song', '🎵 동요관'], ['num', '🔢 숫자 놀이']].map(t =>
         '<button class="' + (view === t[0] ? 'on' : '') + '" data-act="rv-tab" data-tab="' + t[0] + '" type="button">' + t[1] + '</button>').join('') + '</div>';
     if (view === 'wrong') return head + wrongList();
@@ -962,6 +967,7 @@ window.V = (function () {
       '<div class="radio-box">' +
         '<div class="src">' + flag(tr.lang) + ' ' + esc(D.teachers[tr.lang].name) + ' · ' + (idx + 1) + '/' + tracks.length + '</div>' +
         '<div class="txt">' + esc(tr.text) + '</div>' +
+        G.pronTag(tr.text, tr.lang) +
         '<div class="kr">' + esc(tr.kr) + '</div>' +
         '<div class="wave' + (r.playing ? ' play' : '') + '"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
         '<div class="radio-ctrl">' +
@@ -1044,7 +1050,7 @@ window.V = (function () {
         '<div class="pk-actions">' +
           '<label class="tiny muted" for="rate-' + id + '">말하기 속도</label>' +
           '<select id="rate-' + id + '" data-act="rate" data-kid="' + id + '">' +
-            [0.7, 0.85, 1, 1.15].map(v => '<option value="' + v + '"' + (k.rate === v ? ' selected' : '') + '>' + v.toFixed(2) + 'x</option>').join('') +
+            G.RATES.map(r => '<option value="' + r.v + '"' + (k.rate === r.v ? ' selected' : '') + '>' + r.emoji + ' ' + r.v.toFixed(2) + 'x · ' + r.label + '</option>').join('') +
           '</select>' +
           '<button class="btn sm ghost" data-act="reset" data-kid="' + id + '" type="button" style="margin-left:auto">진도 초기화</button>' +
         '</div>' +

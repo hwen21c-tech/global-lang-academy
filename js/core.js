@@ -13,7 +13,15 @@ window.G = (function () {
   const KEY = 'gla.v1';
   const PIN = '0623';
   const COIN = 60;
-  const DRAFT_V = 3;
+  const DRAFT_V = 4;
+  /* 말하기 속도 3단계 — 처음에는 '천천히(0.75x)'로 시작한다 */
+  const RATES = [
+    { v: 0.55, emoji: '🐢', label: '아주 천천히' },
+    { v: 0.75, emoji: '🚶', label: '천천히' },
+    { v: 0.95, emoji: '🐇', label: '보통' }
+  ];
+  const RATE_DEFAULT = 0.75;
+  const OLD_RATE = { 0.7: 0.55, 0.85: 0.75, 1: 0.75, 1.15: 0.95, 0.55: 0.55, 0.75: 0.75, 0.95: 0.95 };
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.prototype.slice.call(document.querySelectorAll(s));
@@ -52,7 +60,7 @@ window.G = (function () {
       band: BANDS[band] ? band : defaultBand(id),
       done: { en: [], ja: [], zh: [] },
       stamps: [], claims: [],
-      rate: 1, draft: null,
+      rate: RATE_DEFAULT, draft: null,
       review: { learned: [], wrong: [] },
       booksRead: [],
       mission: { d: '', text: '', say: '', lang: 'en', done: false }
@@ -62,6 +70,7 @@ window.G = (function () {
     v: 3,
     course: 'step',
     active: 'first',
+    pron: 1,
     kids: {
       first: blankKid('first', '첫째', '🦁'),
       second: blankKid('second', '둘째', '🐰'),
@@ -78,6 +87,7 @@ window.G = (function () {
       if (!p || typeof p !== 'object') return base;
       if (p.active && (base.kids[p.active] || (p.kids && p.kids[p.active]))) base.active = p.active;
       if (p.course === 'speed' || p.course === 'step') base.course = p.course;
+      base.pron = p.pron === 0 ? 0 : 1;
       Object.keys(p.kids || {}).forEach(id => {
         const src = p.kids[id];
         if (!src || typeof src !== 'object') return;
@@ -90,7 +100,7 @@ window.G = (function () {
         });
         if (Array.isArray(src.stamps)) t.stamps = src.stamps.filter(s => s && s.d && s.lang).slice(-600);
         if (Array.isArray(src.claims)) t.claims = src.claims.filter(c => c && typeof c.coins === 'number').slice(-200);
-        t.rate = [0.7, 0.85, 1, 1.15].indexOf(src.rate) >= 0 ? src.rate : 1;
+        t.rate = OLD_RATE[src.rate] !== undefined ? OLD_RATE[src.rate] : RATE_DEFAULT;
         if (src.draft && src.draft.v === DRAFT_V && src.draft.d && src.draft.lang && src.draft.unit) t.draft = src.draft;
         if (src.review && Array.isArray(src.review.learned)) {
           t.review.learned = src.review.learned.filter(x => x && x.lang && x.w).slice(-300);
@@ -111,6 +121,38 @@ window.G = (function () {
   }
   const kid = () => S.kids[S.active] || S.kids.first;
   const bandOf = () => (BANDS[kid().band] ? kid().band : 'pre');
+  const rateOf = () => {
+    const r = kid().rate;
+    return RATES.some(x => x.v === r) ? r : RATE_DEFAULT;
+  };
+  function setRate(v) {
+    const n = Number(v);
+    if (!RATES.some(x => x.v === n)) return;
+    kid().rate = n; save();
+  }
+  const rateLabel = v => {
+    const m = RATES.filter(x => x.v === v)[0];
+    return m ? m.emoji + ' ' + v.toFixed(2) + 'x (' + m.label + ')' : '';
+  };
+  /* 한글 읽기 표시 (기본 ON) */
+  const pronOn = () => S.pron !== 0;
+  function setPron(on) { S.pron = on ? 1 : 0; save(); }
+  /* 소리 화면 공통 바 — 속도 3단계 + 한글 읽기 ON/OFF */
+  function soundBar() {
+    const cur = rateOf();
+    return '<div class="soundbar">' +
+      '<span class="sb-label">말하기 속도</span>' +
+      '<div class="sb-rates">' + RATES.map(r =>
+        '<button class="sb-rate' + (r.v === cur ? ' on' : '') + '" data-act="rate" data-v="' + r.v + '" type="button">' +
+          r.emoji + ' ' + r.v.toFixed(2) + 'x<span class="sb-sub">' + r.label + '</span></button>').join('') + '</div>' +
+      '<button class="sb-pron' + (pronOn() ? ' on' : '') + '" data-act="pron" type="button">' +
+        '🔤 한글 읽기 ' + (pronOn() ? 'ON' : 'OFF') + '</button>' +
+    '</div>';
+  }
+  function applyPronBody() {
+    if (typeof document === 'undefined' || !document.body) return;
+    document.body.classList.toggle('nopron', !pronOn());
+  }
 
   /* ------------------------------------------------------------ 날짜 */
   const pad = n => (n < 10 ? '0' + n : '' + n);
@@ -205,7 +247,7 @@ window.G = (function () {
     return D.wordEmoji[String(word || '').toLowerCase()] || '';
   }
   function wordPack(lang, u, band) {
-    const want = band === 'pre' ? 4 : 6;
+    const want = band === 'pre' ? 10 : 12;
     const out = [{ w: u.word, ko: cleanKo(u.wordKo), emoji: emojiFor(u.word, u.wordKo) }];
     (u.extras || []).forEach(e => {
       if (out.length >= want) return;
@@ -227,6 +269,23 @@ window.G = (function () {
     }
     return out;
   }
+  /* ------------------------------------------------------------ 한글 읽는 법 */
+  function reading(text, lang) {
+    try {
+      if (!window.GLA_PRON) return '';
+      return String(window.GLA_PRON.read(String(text || ''), lang) || '').trim();
+    } catch (e) { return ''; }
+  }
+  /* 화면에 붙이는 작은 표기 — <span class="pron">[애플]</span> */
+  function pronTag(text, lang) {
+    const src = String(text == null ? '' : text).trim();
+    if (!src || !/[A-Za-z\u3040-\u30FF\u4E00-\u9FFF]/.test(src)) return '';
+    const r = reading(src, lang);
+    if (!r) return '';
+    if (r.replace(/[\s.,!?~。！？，、'"“”‘’·:;[\]]/g, '') === src.replace(/[\s.,!?~。！？，、'"“”‘’·:;[\]]/g, '')) return '';
+    return '<span class="pron">[' + esc(r) + ']</span>';
+  }
+
   function frameSentence(lang, u) {
     if (lang === 'ja') return '「' + u.word + '」と いってみましょう。';
     if (lang === 'zh') return '请说「' + u.word + '」。';
@@ -244,17 +303,45 @@ window.G = (function () {
     const p = parseExtra('zh', (u.extras || [])[0]);
     return p.w || t;
   }
-  /* 문장 묶음 — 최대 n개(기본 2). 부족하면 틀 문장과 질문 문장을 더한다 */
+  /* 낱말로 만드는 짧은 문장 — 단원 문장이 모자랄 때 채운다 */
+  function wordSentence(lang, w, i) {
+    const ko = cleanKo(w.ko);
+    if (lang === 'ja') {
+      return i % 2 ? { s: w.w + 'を みます。', ko: josa(ko, '을', '를') + ' 봐요.' }
+        : { s: w.w + 'が すきです。', ko: josa(ko, '을', '를') + ' 좋아해요.' };
+    }
+    if (lang === 'zh') {
+      const c = /[\u4E00-\u9FFF]/.test(w.w) ? w.w : (w.ch || '');
+      if (!c) return null;
+      return i % 2 ? { s: '我看见' + c + '。', ko: '나는 ' + josa(ko, '을', '를') + ' 봐요.' }
+        : { s: '我喜欢' + c + '。', ko: '나는 ' + josa(ko, '을', '를') + ' 좋아해요.' };
+    }
+    return i % 2 ? { s: 'I see ' + aW(w.w) + '.', ko: josa(ko, '이', '가') + ' 보여요.' }
+      : { s: 'I like the ' + w.w + '.', ko: '나는 ' + josa(ko, '을', '를') + ' 좋아해요.' };
+  }
+  /* 문장 묶음 — 최대 n개(기본 6). 손으로 쓴 문장 → 대표 문장 → 틀·질문·낱말 문장 순서 */
   function sentencePack(lang, u, n) {
-    const want = n || 2;
+    const want = n || 6;
+    const out = [];
+    const push = x => {
+      if (!x || !x.s) return;
+      const s = String(x.s).trim();
+      if (!s || out.some(y => y.s === s)) return;
+      out.push({ s: s, ko: String(x.ko || '').trim() || s });
+    };
+    (u.sents || []).forEach(p => push({ s: p[0], ko: p[1] }));
     const raw = String(u.sent || '').trim();
     const koRaw = String(u.sentKo || '').trim();
     const parts = raw.split(/(?<=[.!?。！？])\s*/).filter(Boolean);
     const kparts = koRaw.split(/(?<=[.!?。！？])\s*/).filter(Boolean);
     const same = kparts.length === parts.length;
-    const out = parts.map((s, i) => ({ s: s, ko: same ? kparts[i] : koRaw }));
-    if (out.length < want) out.push({ s: frameSentence(lang, u), ko: '‘' + cleanKo(u.wordKo) + '’라고 말해 봐요.' });
-    if (out.length < want) out.push({ s: questionSentence(lang, u), ko: '이게 ‘' + cleanKo(u.wordKo) + '’인지 물어봐요.' });
+    parts.forEach((s, i) => push({ s: s, ko: same ? kparts[i] : koRaw }));
+    if (out.length < want) push({ s: frameSentence(lang, u), ko: '‘' + cleanKo(u.wordKo) + '’라고 말해 봐요.' });
+    if (out.length < want) push({ s: questionSentence(lang, u), ko: '이게 ‘' + cleanKo(u.wordKo) + '’인지 물어봐요.' });
+    if (out.length < want) {
+      const ws = wordPack(lang, u, 'elem');
+      for (let i = 0; i < ws.length && out.length < want; i++) push(wordSentence(lang, ws[i], i));
+    }
     return out.slice(0, want);
   }
   function tokenize(lang, s) {
@@ -421,6 +508,7 @@ window.G = (function () {
 
   /* ------------------------------------------------------------ 음성 */
   let VOICES = [];
+  const TTS = { audio: null, fails: 0, off: false, onend: null };
   function refreshVoices() {
     if (!('speechSynthesis' in window)) return;
     try { VOICES = window.speechSynthesis.getVoices() || []; } catch (e) { VOICES = []; }
@@ -435,30 +523,119 @@ window.G = (function () {
     return VOICES.filter(v => v.lang && v.lang.toLowerCase() === String(code).toLowerCase())[0]
       || VOICES.filter(v => v.lang && v.lang.toLowerCase().indexOf(base) === 0)[0] || null;
   }
-  function voiceNote(langKey) {
-    if (!('speechSynthesis' in window)) return '이 브라우저에서는 소리 듣기가 안 돼요. 글자로 먼저 익혀요.';
-    if (!VOICES.length) return '';
-    return voiceFor(LANGS[langKey].speech) ? '' : '이 기기에 ' + LANGS[langKey].name + ' 음성 팩이 없어 기본 음성으로 읽어요.';
+  /* 기기 음성 팩이 없을 때 쓰는 온라인 음성 (Google TTS 오디오) */
+  const TTS_LANG = { en: 'en', ja: 'ja', zh: 'zh-CN' };
+  function effRate(o) {
+    const base = o && o.rate ? o.rate : 1;
+    const spd = o && o.rawRate ? 1 : rateOf();
+    const r = base * spd;
+    return Math.max(0.4, Math.min(1.4, Math.round(r * 100) / 100));
   }
-  function speak(text, langKey, opt) {
-    if (!text) return false;
-    if (!('speechSynthesis' in window)) { toast('이 브라우저는 소리를 지원하지 않아요'); return false; }
-    const o = opt || {};
+  function ttsURL(text, langKey, rate) {
+    const tl = TTS_LANG[langKey] || 'en';
+    const speed = rate < 0.7 ? 0.24 : rate < 0.9 ? 0.4 : 1;
+    return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' + encodeURIComponent(tl) +
+      '&ttsspeed=' + speed + '&q=' + encodeURIComponent(String(text).slice(0, 180));
+  }
+  function stopAudio() {
+    if (!TTS.audio) return;
+    try { TTS.audio.pause(); } catch (e) { /* noop */ }
+    try { TTS.audio.src = ''; } catch (e) { /* noop */ }
+    TTS.audio = null;
+  }
+  /* 긴 문장은 170자 단위로 나눠 이어 재생 */
+  function ttsChunks(text) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (t.length <= 170) return [t];
+    const out = [];
+    let buf = '';
+    t.split(/(?<=[.!?。！？,、])\s*/).forEach(part => {
+      if ((buf + part).length > 170 && buf) { out.push(buf.trim()); buf = ''; }
+      if (part.length > 170) {
+        let s = part;
+        while (s.length > 170) { out.push(s.slice(0, 170)); s = s.slice(170); }
+        buf = s;
+      } else buf += part;
+    });
+    if (buf.trim()) out.push(buf.trim());
+    return out.filter(Boolean);
+  }
+  /* 온라인 음성 재생 — 실패하면 false 를 돌려주고 부르는 쪽이 기기 음성으로 넘어간다 */
+  function speakOnline(text, langKey, rate, o) {
+    if (TTS.off || typeof Audio === 'undefined') return false;
+    try {
+      stopAudio();
+      const chunks = ttsChunks(text);
+      let settled = false;
+      const fail = () => {
+        if (settled) return;
+        settled = true;
+        TTS.fails++;
+        if (TTS.fails >= 3) TTS.off = true;
+        TTS.audio = null;
+        if (o && o.onerror) o.onerror();
+        else synthSpeak(text, langKey, rate, o);
+      };
+      const playAt = i => {
+        if (i >= chunks.length) {
+          if (settled) return;
+          settled = true;
+          TTS.fails = 0;
+          if (o && o.onend) o.onend();
+          return;
+        }
+        const a = new Audio(ttsURL(chunks[i], langKey, rate));
+        a.preload = 'auto';
+        TTS.audio = a;
+        a.onended = () => playAt(i + 1);
+        a.onerror = fail;
+        const p = a.play();
+        if (p && p.catch) p.catch(() => fail());
+      };
+      playAt(0);
+      return true;
+    } catch (e) { return false; }
+  }
+  function synthSpeak(text, langKey, rate, o) {
+    if (!('speechSynthesis' in window)) return false;
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(String(text));
       u.lang = (LANGS[langKey] && LANGS[langKey].speech) || 'en-US';
-      u.rate = (o.rate || 1) * ((o.rawRate ? 1 : (kid().rate || 1)));
-      u.pitch = o.pitch || 1.04;
+      u.rate = rate;
+      u.pitch = (o && o.pitch) || 1.04;
       const v = voiceFor(u.lang);
       if (v) u.voice = v;
-      if (o.onend) u.onend = o.onend;
-      if (o.onerror) u.onerror = o.onerror;
+      if (o && o.onend) u.onend = o.onend;
+      if (o && o.onerror) u.onerror = o.onerror;
       window.speechSynthesis.speak(u);
       return true;
     } catch (e) { return false; }
   }
-  const stopSpeak = () => { try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ } };
+  function voiceNote(langKey) {
+    const sz = LANGS[langKey].speech;
+    const has = voiceFor(sz);
+    if (has) return '';
+    if (TTS.off) return '이 기기에 ' + LANGS[langKey].name + ' 음성 팩이 없어 기본 음성으로 읽어요. 기기 설정 → 언어 → 음성 데이터에서 ' + LANGS[langKey].name + ' 음성을 내려받으면 발음이 좋아져요.';
+    return '이 기기에 ' + LANGS[langKey].name + ' 음성 팩이 없어 온라인 음성으로 읽어요.';
+  }
+  function speak(text, langKey, opt) {
+    if (!text) return false;
+    const o = opt || {};
+    const rate = effRate(o);
+    const v = voiceFor((LANGS[langKey] && LANGS[langKey].speech) || 'en-US');
+    /* 1순위: 기기 음성 → 2순위: 온라인 음성 → 3순위: 기기 기본 음성 */
+    if (!v) {
+      if (speakOnline(String(text), langKey, rate, o)) return true;
+    }
+    if (!('speechSynthesis' in window)) { toast('이 브라우저는 소리를 지원하지 않아요'); return false; }
+    try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
+    return synthSpeak(String(text), langKey, rate, o);
+  }
+  const stopSpeak = () => {
+    stopAudio();
+    try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
+  };
 
   /* ------------------------------------------------------------ 효과음 */
   let AC = null;
@@ -630,7 +807,9 @@ window.G = (function () {
     cleanKo, parseExtra, emojiFor, wordPack, sentencePack, tokenize, frameSentence, zhWord, josa, aW,
     INTERVALS, recordLearned, recordWrong, learnedYesterday, dueItems, markReview,
     missionFor, makeUnitBook, themeBooks, bookById,
-    refreshVoices, voiceFor, voiceNote, speak, stopSpeak,
+    RATES, RATE_DEFAULT, rateOf, setRate, rateLabel, pronOn, setPron, soundBar, applyPronBody,
+    reading, pronTag,
+    refreshVoices, voiceFor, voiceNote, speak, speakOnline, stopSpeak, effRate,
     tone, chimeGood, chimeStamp, chimeSoft, toast, confetti, teacherSVG,
     openModal, closeModal, normText, similarity
   };

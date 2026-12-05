@@ -92,7 +92,7 @@ window.C = (function () {
 
   /* ------------------------------------------------------------ 낱말 · 문장 */
   function wordsNow() { return G.wordPack(SESSION.lang, unit(), bandOf()); }
-  function sentsNow(n) { return G.sentencePack(SESSION.lang, unit(), n || (bandOf() === 'pre' ? 1 : 3)); }
+  function sentsNow(n) { return G.sentencePack(SESSION.lang, unit(), n || (bandOf() === 'pre' ? 4 : 6)); }
   function emojiPairs(lang, n, excludeEmoji) {
     const seen = {}, out = [];
     shuffle(LANGS[lang].units).forEach(x => {
@@ -241,10 +241,19 @@ window.C = (function () {
   function buildQuiz(u, band) {
     const lang = SESSION.lang;
     const words = G.wordPack(lang, u, band);
-    const sents = G.sentencePack(lang, u, band === 'pre' ? 1 : 3);
-    const total = band === 'pre' ? 8 : 10;
+    const sents = G.sentencePack(lang, u, band === 'pre' ? 4 : 6);
+    const total = band === 'pre' ? 12 : 16;
     const qs = [];
     const push = q => { if (q && qs.length < total) qs.push(q); };
+
+    /* ⚡ 스피드 코스는 어제 배운 낱말 복습 챌린지를 먼저 푼다 */
+    if (u.spd && u.day > 1) {
+      const prev = G.speedDay(lang, u.day - 1);
+      if (prev) {
+        const pw = G.wordPack(lang, prev, band).filter(w => w.w && w.ko).slice(0, 2);
+        pw.forEach((w, i) => push(i % 2 ? qWord(w) : qMean(w)));
+      }
+    }
 
     if (band === 'pre') {
       push(qPic(words[0]));
@@ -253,6 +262,8 @@ window.C = (function () {
       push(qGlyph(u));
       push(qPic(words[3] || words[0]));
       push(qFill(sents[0]) || qMean(words[0]));
+      push(qPic(words[4] || words[0]));
+      push(qMean(words[5] || words[1] || words[0]));
     } else {
       push(qMean(words[0]));
       push(qGlyph(u));
@@ -262,15 +273,19 @@ window.C = (function () {
       push(qMean(words[2] || words[0]));
       push(qFill(sents[1] || sents[0]) || qWord(words[3] || words[0]));
       push(qAsm(sents[1] || sents[0]));
+      push(qWord(words[4] || words[0]));
+      push(qFill(sents[2] || sents[0]) || qMean(words[5] || words[0]));
+      push(qAsm(sents[2] || sents[1] || sents[0]));
     }
-    const rev = reviewPool(2);
+    const rev = reviewPool(3);
     rev.forEach(it => push(qReview(it)));
     let guard = 0;
-    while (qs.length < total && guard++ < 30) {
-      const r = (Math.random() * 3) | 0;
+    while (qs.length < total && guard++ < 40) {
+      const r = (Math.random() * 4) | 0;
       if (r === 0) push(qMean(words[(Math.random() * words.length) | 0]));
       else if (r === 1) push(qWord(words[(Math.random() * words.length) | 0]));
-      else push(qGlyph(u));
+      else if (r === 2) push(qFill(sents[(Math.random() * sents.length) | 0]));
+      else push(qPic(words[(Math.random() * words.length) | 0]));
     }
     return qs.slice(0, total);
   }
@@ -293,8 +308,8 @@ window.C = (function () {
       return d.p1.w !== null && d.p1.m !== null && d.p1.wd !== null && d.p1.said && warmOk;
     }
     if (n === 2) {
-      const needW = b === 'pre' ? 3 : 4;
-      const needS = b === 'pre' ? 1 : 2;
+      const needW = b === 'pre' ? 6 : 8;
+      const needS = b === 'pre' ? 2 : 4;
       return d.p2.words.length >= needW && d.p2.sents.length >= needS && d.p2.book.length >= 4;
     }
     if (n === 3) {
@@ -350,6 +365,7 @@ window.C = (function () {
         '<button class="pill" data-act="toggle-band" type="button">' + b.emoji + ' ' + b.name + '</button>' +
       '</div>' +
       periodRail() +
+      G.soundBar() +
       (note ? '<p class="tiny muted" style="margin:-4px 2px 10px">ℹ️ ' + esc(note) + '</p>' : '') +
       inner;
   }
@@ -358,7 +374,7 @@ window.C = (function () {
     return '<div class="teacher-line">' +
       '<span class="teacher-ava">' + G.teacherSVG(SESSION.lang) + '</span>' +
       '<div class="bubble">' +
-        '<div class="tl">' + esc(text) + '</div>' +
+        '<div class="tl">' + esc(text) + G.pronTag(text, SESSION.lang) + '</div>' +
         '<div class="tk">' + esc(ko) + '</div>' +
         '<div class="row">' +
           '<button class="btn sm soft" data-speak="bubble" data-text="' + esc(text) + '" type="button">🔊 선생님 말</button>' +
@@ -453,28 +469,28 @@ window.C = (function () {
   function period2HTML() {
     const u = unit(), lang = SESSION.lang, band = bandOf(), d = draft();
     const words = wordsNow(), sents = sentsNow();
-    const wantW = band === 'pre' ? 4 : 6;
-    const needW = band === 'pre' ? 3 : 4;
-    const needS = band === 'pre' ? 1 : 2;
+    const wantW = band === 'pre' ? 10 : 12;
+    const needW = band === 'pre' ? 6 : 8;
+    const needS = band === 'pre' ? 2 : 4;
     const book = G.makeUnitBook(lang, u);
     let body = '';
 
     if (band === 'pre') {
-      body = '<div class="kicker" style="margin-top:10px">① 오늘의 그림 낱말 ' + wantW + '개 · 눌러서 들어요</div>' +
+      body = '<div class="kicker" style="margin-top:10px">① 오늘의 그림 낱말 ' + words.length + '개 · 눌러서 들어요</div>' +
         '<div class="pic-cards">' + words.map((w, i) =>
           '<button class="pic-card' + (d.p2.words.indexOf(i) >= 0 ? ' on' : '') + '" data-speak="word" data-i="' + i + '" type="button">' +
-            '<span class="em">' + (w.emoji || '🔊') + '</span><b>' + esc(w.w) + '</b><span>' + esc(w.ko) + '</span></button>').join('') + '</div>';
+            '<span class="em">' + (w.emoji || '🔊') + '</span><b>' + esc(w.w) + '</b>' + G.pronTag(w.w, lang) + '<span>' + esc(w.ko) + '</span></button>').join('') + '</div>';
     } else {
-      body = '<div class="kicker" style="margin-top:10px">① 오늘의 핵심 낱말 ' + wantW + '개 · 눌러서 들어요</div>' +
+      body = '<div class="kicker" style="margin-top:10px">① 오늘의 핵심 낱말 ' + words.length + '개 · 눌러서 들어요</div>' +
         '<div class="chips" style="margin-top:6px">' + words.map((w, i) =>
           '<button class="wchip' + (d.p2.words.indexOf(i) >= 0 ? ' on' : '') + '" data-speak="word" data-i="' + i + '" type="button">' +
-            (w.emoji ? w.emoji + ' ' : '') + esc(w.w) + ' <span class="tiny muted">· ' + esc(w.ko) + '</span></button>').join('') + '</div>';
+            (w.emoji ? w.emoji + ' ' : '') + esc(w.w) + ' <span class="tiny muted">· ' + esc(w.ko) + '</span>' + G.pronTag(w.w, lang) + '</button>').join('') + '</div>';
     }
 
-    body += '<div class="kicker" style="margin-top:12px">② 오늘의 문장 ' + needS + '개 · 따라 말해요</div>' +
-      sents.slice(0, band === 'pre' ? 1 : 3).map((s, i) =>
+    body += '<div class="kicker" style="margin-top:12px">② 오늘의 문장 ' + Math.min(sents.length, band === 'pre' ? 4 : 6) + '개 · 따라 말해요</div>' +
+      sents.slice(0, band === 'pre' ? 4 : 6).map((s, i) =>
         '<div class="sentence">' +
-          '<div class="s">' + esc(s.s) + '</div><div class="k">' + esc(s.ko) + '</div>' +
+          '<div class="s">' + esc(s.s) + '</div>' + G.pronTag(s.s, lang) + '<div class="k">' + esc(s.ko) + '</div>' +
           '<div class="row">' +
             '<button class="btn sm soft' + (d.p2.sents.indexOf(i) >= 0 ? ' on' : '') + '" data-speak="sent" data-i="' + i + '" type="button">🔊 문장 듣기</button>' +
             '<button class="btn sm ghost" data-speak="sent-slow" data-i="' + i + '" type="button">🐢 느리게</button>' +
@@ -487,7 +503,7 @@ window.C = (function () {
         const heard = d.p2.book.indexOf(i) >= 0;
         return '<div class="mini-page' + (heard ? ' heard' : '') + (i === 0 ? ' first' : '') + '">' +
           '<span class="mp-em">' + p.em + '</span>' +
-          '<div class="mp-txt"><b>' + esc(p.s) + '</b><span>' + esc(p.ko) + '</span></div>' +
+          '<div class="mp-txt"><b>' + esc(p.s) + '</b>' + G.pronTag(p.s, lang) + '<span>' + esc(p.ko) + '</span></div>' +
           '<div class="mp-act">' +
             '<button class="btn sm soft" data-speak="bookline" data-i="' + i + '" type="button">🔊</button>' +
             '<button class="btn sm ghost" data-speak="bookline" data-i="' + i + '" data-slow="1" type="button">🐢</button>' +
@@ -499,10 +515,11 @@ window.C = (function () {
     return teacherBubble(lessonWord(SESSION.lang, u), '오늘은 ‘' + G.cleanKo(u.wordKo) + '’를 배워요.') +
       '<div class="period-card">' +
         '<h2>📖 2교시 · 핵심 수업</h2>' +
-        '<p class="lead">' + esc(u.title) + ' · ' + BANDS[band].emoji + ' ' + BANDS[band].name + ' 분량 (' + (band === 'pre' ? '낱말 4 · 문장 1 · 그림책 4컷' : '낱말 6 · 문장 3 · 그림책 4컷') + ')</p>' +
+        '<p class="lead">' + esc(u.title) + ' · ' + BANDS[band].emoji + ' ' + BANDS[band].name + ' 분량 (' + (band === 'pre' ? '낱말 10 · 문장 4 · 그림책 4컷' : '낱말 12 · 문장 6 · 그림책 4컷') + ')</p>' +
         '<div class="big-glyph">' +
           '<div class="g" style="' + (lang === 'zh' ? 'font-size:clamp(26px,9vw,52px)' : '') + '">' + esc(u.glyph) + '</div>' +
           '<div class="w">' + esc(u.word) + ' <span class="k">· ' + esc(G.cleanKo(u.wordKo)) + '</span></div>' +
+          G.pronTag(u.word, lang) +
         '</div>' +
         '<div class="row">' +
           '<button class="btn primary" data-speak="word" data-i="0" type="button">🔊 대표 낱말</button>' +
@@ -576,7 +593,7 @@ window.C = (function () {
     return teacherBubble(D.teachers[SESSION.lang].cheer, band === 'pre' ? '손가락으로 따라 쓰고, 그림을 찾아봐요.' : '따라 쓰고, 문장 블록도 맞춰 봐요.') +
       '<div class="period-card">' +
         '<h2>🎨 3교시 · 놀이·연습</h2>' +
-        '<p class="lead">① 따라쓰기 → ② 퀴즈 ' + (d.p3.qs ? d.p3.qs.length : (band === 'pre' ? 8 : 10)) + '문제 → ③ 카드 짝 맞추기</p>' +
+        '<p class="lead">① 따라쓰기 → ② 퀴즈 ' + (d.p3.qs ? d.p3.qs.length : (band === 'pre' ? 12 : 16)) + '문제 → ③ 카드 짝 맞추기</p>' +
         '<div class="kicker" style="margin-top:10px">① 따라 쓰기 · ' + esc(tt[0]) + ' / ' + esc(tt[1]) + '</div>' +
         '<div class="trace-grid">' +
           '<div class="trace-wrap"><span class="hint-line">' + esc(tt[0]) + '</span><canvas id="traceBase1"></canvas><canvas id="traceInk1"></canvas></div>' +
@@ -804,7 +821,8 @@ window.C = (function () {
   function roleplayData() {
     const u = unit(), lang = SESSION.lang;
     const words = wordsNow();
-    const s0 = sentsNow(3)[0].s;
+    const sents = sentsNow(6);
+    const s0 = sents[0].s, s1 = (sents[1] || sents[0]).s;
     const w0 = words[0], w1 = words[1] || words[0];
     if (lang === 'ja') {
       return [
@@ -817,6 +835,7 @@ window.C = (function () {
           { t: 'はい、すきです。', ko: '네, 좋아해요.', ok: true },
           { t: 'いいえ、すきじゃないです。', ko: '아니요, 좋아하지 않아요.', ok: true }
         ] },
+        { q: 'とても いいですね。「' + s1 + '」と いってみましょう。', qko: '아주 좋아요. 이 문장을 말해 봐요.', stt: s1 },
         { q: 'では、いってみましょう。「' + s0 + '」', qko: '그럼 말해 봐요.', stt: s0 }
       ];
     }
@@ -833,6 +852,7 @@ window.C = (function () {
           { t: '喜欢！', ko: '좋아해요!', ok: true },
           { t: '不喜欢。', ko: '좋아하지 않아요.', ok: true }
         ] },
+        { q: '请跟我说：' + s1, qko: '따라 말해 봐요.', stt: s1 },
         { q: '请跟我说：' + s0, qko: '따라 말해 봐요.', stt: s0 }
       ];
     }
@@ -846,7 +866,8 @@ window.C = (function () {
         { t: 'Yes, I do!', ko: '응, 좋아해!', ok: true },
         { t: 'No, I do not.', ko: '아니, 별로야.', ok: true }
       ] },
-      { q: 'Great. Now say: “' + s0 + '”', qko: '이제 이렇게 말해 봐.', stt: s0 }
+      { q: 'Great job! Now say: “' + s1 + '”', qko: '잘했어! 이제 이렇게 말해 봐.', stt: s1 },
+      { q: 'One more. Say: “' + s0 + '”', qko: '한 번 더. 이렇게 말해 봐.', stt: s0 }
     ];
   }
 
@@ -860,7 +881,7 @@ window.C = (function () {
       if (i > doneN) return '';
       const picked = d.p4.rp[i];
       let body = '<div class="rp-turn">' +
-        '<div class="rp-q"><span class="rp-ava">' + G.teacherSVG(SESSION.lang) + '</span><div><b>' + esc(turn.q) + '</b><span>' + esc(turn.qko) + '</span></div>' +
+        '<div class="rp-q"><span class="rp-ava">' + G.teacherSVG(SESSION.lang) + '</span><div><b>' + esc(turn.q) + '</b>' + G.pronTag(turn.q, SESSION.lang) + '<span>' + esc(turn.qko) + '</span></div>' +
           '<button class="btn sm ghost" data-act="rp-say" data-i="' + i + '" type="button">🔊</button></div>';
       if (picked) {
         body += '<div class="rp-a"><b>' + esc(picked.t) + '</b><span>' + esc(picked.ko || '') + '</span>' + (picked.stars ? '<em class="stars">' + '⭐'.repeat(picked.stars) + '</em>' : '') + '</div>';

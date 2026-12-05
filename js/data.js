@@ -123,6 +123,32 @@
   // sec 이름 통일 (L1~L6)
   en6.forEach(u => { u.sec = 'L6'; });
 
+  const en7 = [
+    ['colors', 'red', '색깔 · colors', 'red', '빨강', ['blue 파랑', 'green 초록', 'yellow 노랑', 'purple 보라', 'brown 갈색'], 'The apple is red.', '사과는 빨간색이에요.', [['I like blue.', '나는 파랑을 좋아해요.'], ['The leaf is green.', '잎은 초록색이에요.'], ['My hat is yellow.', '내 모자는 노란색이에요.'], ['The bear is brown.', '곰은 갈색이에요.'], ['Is the car red?', '자동차가 빨간색이에요?'], ['Red and yellow make orange.', '빨강과 노랑을 섞으면 주황색이 돼요.']]],
+    ['shapes', 'circle', '모양 · shapes', 'circle', '동그라미', ['square 네모', 'triangle 세모', 'star 별', 'heart 하트', 'line 선'], 'The ball is a circle.', '공은 동그라미예요.', [['The window is a square.', '창문은 네모예요.'], ['This is a triangle.', '이것은 세모예요.'], ['I draw a star.', '나는 별을 그려요.'], ['The moon is a circle.', '달은 동그라미예요.'], ['How many squares?', '네모가 몇 개 있어요?'], ['Draw a heart for mom.', '엄마에게 하트를 그려요.']]],
+    ['count', 'How many?', '셈 · how many', 'How many apples?', '사과가 몇 개예요?', ['one 하나', 'two 둘', 'three 셋', 'four 넷', 'five 다섯'], 'I have three apples.', '나는 사과가 세 개 있어요.', [['How many cats?', '고양이가 몇 마리예요?'], ['I see two dogs.', '나는 개 두 마리를 봐요.'], ['There are four birds.', '새가 네 마리 있어요.'], ['I have five fingers.', '나는 손가락이 다섯 개예요.'], ['Count with me!', '나와 함께 세어 봐요!'], ['One, two, three, four, five!', '하나, 둘, 셋, 넷, 다섯!']]],
+    ['family', 'mother', '가족 · family', 'mother', '엄마', ['father 아빠', 'sister 언니', 'brother 오빠', 'baby 아기', 'grandpa 할아버지'], 'This is my mother.', '이분은 우리 엄마예요.', [['This is my father.', '이분은 우리 아빠예요.'], ['I love my family.', '나는 우리 가족을 사랑해요.'], ['My sister is kind.', '우리 언니는 친절해요.'], ['The baby is sleeping.', '아기가 자고 있어요.'], ['We are a happy family.', '우리는 행복한 가족이에요.'], ['My grandma lives here.', '우리 할머니는 여기 사세요.']]],
+    ['body', 'hand', '몸 · body', 'hand', '손', ['eye 눈', 'ear 귀', 'hair 머리카락', 'finger 손가락', 'foot 발'], 'This is my hand.', '이것은 내 손이에요.', [['Touch your nose.', '네 코를 만져 봐요.'], ['I have two eyes.', '나는 눈이 두 개 있어요.'], ['Wash your hands.', '손을 씻어요.'], ['My hair is black.', '내 머리카락은 검은색이에요.'], ['Clap your hands!', '손뼉을 쳐요!'], ['My foot is small.', '내 발은 작아요.']]],
+    ['clothes', 'shirt', '옷 · clothes', 'shirt', '셔츠', ['pants 바지', 'shoes 신발', 'dress 원피스', 'socks 양말', 'jacket 재킷'], 'I wear a shirt.', '나는 셔츠를 입어요.', [['Put on your shoes.', '신발을 신어요.'], ['My socks are white.', '내 양말은 하얀색이에요.'], ['I like this dress.', '나는 이 원피스가 좋아요.'], ['Take off your jacket.', '재킷을 벗어요.'], ['Where are my pants?', '내 바지는 어디 있지?'], ['The shirt is blue.', '셔츠는 파란색이에요.']]],
+    ['weather', 'sunny', '날씨 · weather', 'sunny', '맑은', ['rainy 비 오는', 'cloudy 흐린', 'snowy 눈 오는', 'windy 바람 부는'], 'It is sunny today.', '오늘은 맑아요.', [['It is rainy.', '비가 와요.'], ['Look at the snow!', '눈을 봐요!'], ['It is cold today.', '오늘은 추워요.'], ['The sky is cloudy.', '하늘이 흐려요.'], ['I like sunny days.', '나는 맑은 날이 좋아요.'], ['Take your umbrella.', '우산을 챙겨요.']]],
+    ['fruit', 'banana', '과일 · fruit', 'banana', '바나나', ['grape 포도', 'peach 복숭아', 'melon 멜론', 'strawberry 딸기', 'kiwi 키위'], 'I eat a banana.', '나는 바나나를 먹어요.', [['The apple is sweet.', '사과는 달아요.'], ['I like grapes.', '나는 포도를 좋아해요.'], ['Wash the fruit.', '과일을 씻어요.'], ['This melon is big.', '이 멜론은 커요.'], ['Do you like strawberries?', '딸기 좋아해요?'], ['Fruit is good for you.', '과일은 몸에 좋아요.']]],
+    ['zoo', 'monkey', '동물원 · zoo animals', 'monkey', '원숭이', ['zebra 얼룩말', 'panda 판다', 'horse 말', 'sheep 양', 'camel 낙타'], 'The monkey is funny.', '원숭이는 웃겨요.', [['The zebra is black and white.', '얼룩말은 검정과 하양이에요.'], ['The panda eats bamboo.', '판다는 대나무를 먹어요.'], ['The horse can run fast.', '말은 빨리 달려요.'], ['Look at the sheep!', '저 양을 봐요!'], ['I like the zoo.', '나는 동물원이 좋아해요.'], ['The camel is very tall.', '낙타는 아주 키가 커요.']]],
+    ['toys', 'blocks', '장난감 · toys', 'blocks', '블록', ['kite 연', 'balloon 풍선', 'robot 로봇', 'doll 인형', 'puzzle 퍼즐'], 'I play with blocks.', '나는 블록을 가지고 놀아요.', [['The kite is high.', '연이 높이 떠 있어요.'], ['My balloon is red.', '내 풍선은 빨간색이에요.'], ['This robot can walk.', '이 로봇은 걸을 수 있어요.'], ['Let us play together.', '같이 놀아요.'], ['Put the toys away.', '장난감을 정리해요.'], ['I like my doll.', '나는 내 인형이 좋아요.']]]
+  ].map(u => ({ id: 'en7-' + u[0], sec: 'L7', glyph: u[1], title: u[2], word: u[3], wordKo: u[4], extras: u[5], sent: u[6], sentKo: u[7], sents: u[8] }));
+
+  const en8 = [
+    ['feelings', 'happy', '기분 · feelings', 'happy', '행복한', ['sad 슬픈', 'angry 화난', 'tired 피곤한', 'scared 무서운', 'excited 신나는'], 'I am happy today.', '나는 오늘 행복해요.', [['Are you sad?', '슬퍼요?'], ['I am very hungry.', '나는 아주 배고파요.'], ['The baby is sleepy.', '아기는 졸려요.'], ['Do not be scared.', '무서워하지 마요.'], ['I am excited!', '나는 신나요!'], ['She is tired.', '그녀는 피곤해요.']]],
+    ['actions', 'run', '동작 · actions', 'run', '달리다', ['jump 점프하다', 'walk 걷다', 'eat 먹다', 'sleep 자다', 'drink 마시다'], 'I can run fast.', '나는 빨리 달릴 수 있어요.', [['Jump up and down.', '위로 뛰어요.'], ['Walk slowly, please.', '천천히 걸어요.'], ['I eat rice.', '나는 밥을 먹어요.'], ['Drink your milk.', '우유를 마셔요.'], ['The cat can jump.', '고양이는 점프할 수 있어요.'], ['We sing and dance.', '우리는 노래하고 춤춰요.']]],
+    ['schoolthings', 'pencil', '학교 물건 · school', 'pencil', '연필', ['crayon 크레용', 'notebook 공책', 'bag 가방', 'desk 책상', 'chair 의자'], 'This is my pencil.', '이것은 내 연필이에요.', [['I have a red crayon.', '나는 빨간 크레용이 있어요.'], ['Open your notebook.', '공책을 펴요.'], ['My bag is heavy.', '내 가방은 무거워요.'], ['Sit on the chair.', '의자에 앉아요.'], ['The book is on the desk.', '책은 책상 위에 있어요.'], ['Where is my pencil box?', '내 필통은 어디 있지?']]],
+    ['rooms', 'kitchen', '집 안 · rooms', 'kitchen', '부엌', ['bedroom 침실', 'bathroom 욕실', 'living room 거실', 'garden 정원'], 'Mom is in the kitchen.', '엄마는 부엌에 계세요.', [['I sleep in my bedroom.', '나는 내 침실에서 자요.'], ['Wash your hands in the bathroom.', '욕실에서 손을 씻어요.'], ['We watch TV in the living room.', '우리는 거실에서 TV를 봐요.'], ['The flowers are in the garden.', '꽃은 정원에 있어요.'], ['This is my house.', '여기는 우리 집이에요.'], ['Come in, please.', '들어오세요.']]],
+    ['transport', 'bus', '탈것 · transport', 'bus', '버스', ['car 자동차', 'train 기차', 'plane 비행기', 'bike 자전거', 'boat 배'], 'I go to school by bus.', '나는 버스로 학교에 가요.', [['The train is fast.', '기차는 빨라요.'], ['The plane is in the sky.', '비행기는 하늘에 있어요.'], ['I ride my bike.', '나는 자전거를 타요.'], ['The boat is on the water.', '배는 물 위에 있어요.'], ['Get in the car.', '차에 타요.'], ['How do you go to school?', '학교에 어떻게 가요?']]],
+    ['jobs', 'doctor', '직업 · jobs', 'doctor', '의사', ['cook 요리사', 'driver 운전기사', 'farmer 농부', 'police officer 경찰관', 'singer 가수'], 'My dad is a doctor.', '우리 아빠는 의사예요.', [['The cook makes bread.', '요리사가 빵을 만들어요.'], ['The farmer has a cow.', '농부는 소를 키워요.'], ['The driver is kind.', '운전기사는 친절해요.'], ['What do you want to be?', '너는 무엇이 되고 싶어?'], ['I want to be a teacher.', '나는 선생님이 되고 싶어요.'], ['The police officer helps us.', '경찰관은 우리를 도와줘요.']]],
+    ['opposites', 'big', '반대말 · opposites', 'big', '큰', ['small 작은', 'fast 빠른', 'slow 느린', 'hot 뜨거운', 'cold 차가운'], 'The elephant is big.', '코끼리는 커요.', [['The mouse is small.', '쥐는 작아요.'], ['The rabbit is fast.', '토끼는 빨라요.'], ['The soup is hot.', '수프는 뜨거워요.'], ['The ice is cold.', '얼음은 차가워요.'], ['Big and small, up and down.', '크고 작고, 위로 아래로.'], ['Is the turtle slow?', '거북이는 느려요?']]],
+    ['routine', 'wake up', '하루 일과 · my day', 'wake up', '일어나다', ['wash 씻다', 'brush my teeth 이를 닦다', 'eat breakfast 아침을 먹다', 'go to bed 잠자리에 들다'], 'I wake up at seven.', '나는 일곱 시에 일어나요.', [['I brush my teeth.', '나는 이를 닦아요.'], ['We eat breakfast together.', '우리는 함께 아침을 먹어요.'], ['I go to bed at nine.', '나는 아홉 시에 자요.'], ['Good night, mom.', '잘 자요, 엄마.'], ['What time is it?', '몇 시예요?'], ['I am ready for school.', '나는 학교 갈 준비가 됐어요.']]],
+    ['shopping', 'How much is it?', '가게 · shopping', 'How much is it?', '얼마예요?', ['money 돈', 'buy 사다', 'cheap 싼', 'shop 가게', 'bag 가방'], 'How much is it? It is five dollars.', '얼마예요? 5달러예요.', [['I want to buy this.', '나는 이것을 사고 싶어요.'], ['It is too expensive.', '너무 비싸요.'], ['This one is cheap.', '이것은 싸요.'], ['Here is your change.', '여기 거스름돈이요.'], ['Thank you very much.', '정말 고마워요.'], ['Let us go to the shop.', '가게에 가요.']]],
+    ['birthday', 'birthday', '생일 · birthday', 'birthday', '생일', ['cake 케이크', 'candle 촛불', 'party 파티', 'present 선물', 'balloon 풍선'], 'Happy birthday to you!', '생일 축하해요!', [['Today is my birthday.', '오늘은 내 생일이에요.'], ['I have a big cake.', '나는 큰 케이크가 있어요.'], ['Blow out the candles.', '촛불을 불어 끄세요.'], ['This present is for you.', '이 선물은 너를 위한 거예요.'], ['Let us have a party!', '파티를 해요!'], ['Thank you for the gift.', '선물 고마워요.']]]
+  ].map(u => ({ id: 'en8-' + u[0], sec: 'L8', glyph: u[1], title: u[2], word: u[3], wordKo: u[4], extras: u[5], sent: u[6], sentKo: u[7], sents: u[8] }));
+
   L.push({
     key: 'en', flag: '🇺🇸', name: '영어', sub: 'English', speech: 'en-US',
     theme: { accent: '#FF7C66', ink: '#203A5B', soft: '#FFE8E2', chip: '#FFF1ED' },
@@ -132,9 +158,11 @@
       { id: 'L3', name: 'Level 3 · 이중자음 & 장모음', hint: 'sh ch th · cake bike 12단원' },
       { id: 'L4', name: 'Level 4 · 사이트워드 & 짧은 동화', hint: '자주 쓰는 말과 문장 12단원' },
       { id: 'L5', name: 'Level 5 · 생활 문형 & Show and Tell', hint: '학교에서 쓰는 말 10단원' },
-      { id: 'L6', name: 'Level 6 · 기초 문법 & 독해', hint: '문법과 짧은 지문 8단원' }
+      { id: 'L6', name: 'Level 6 · 기초 문법 & 독해', hint: '문법과 짧은 지문 8단원' },
+      { id: 'L7', name: 'Level 7 · 우리 생활 주제', hint: '색깔·모양·몸·옷·날씨 10단원' },
+      { id: 'L8', name: 'Level 8 · 생각과 표현', hint: '기분·동작·집·탈것·직업 10단원' }
     ],
-    units: en1.concat(en2, en3, en4, en5, en6)
+    units: en1.concat(en2, en3, en4, en5, en6, en7, en8)
   });
 
   /* -------------------------------------------------------------- 일본어 */
@@ -187,15 +215,35 @@
     extras: r[4], sent: r[5], sentKo: r[6]
   }));
 
+  /* ---------- 생활 주제 · ようちえんと いえ (15단원) ---------- */
+  const jaTopic = [
+    ['iro', 'あか', 'いろ · 색깔', 'あか', '빨강', ['あお 파랑', 'きいろ 노랑', 'みどり 초록', 'むらさき 보라', 'くろ 검정'], 'りんごは あかいです。', '사과는 빨간색이에요.', [['そらは あおいです。', '하늘은 파래요.'], ['はっぱは みどりです。', '잎은 초록색이에요.'], ['これは きいろい はなです。', '이것은 노란 꽃이에요.'], ['いろは なんですか。', '무슨 색이에요?']]],
+    ['katachi', 'まる', 'かたち · 모양', 'まる', '동그라미', ['しかく 네모', 'さんかく 세모', 'ほし 별', 'ハート 하트'], 'ボールは まるいです。', '공은 동그라미예요.', [['まどは しかくです。', '창문은 네모예요.'], ['これは さんかくです。', '이것은 세모예요.'], ['ほしが みえます。', '별이 보여요.'], ['えを かきます。', '그림을 그려요.']]],
+    ['suuji', 'ひとつ', 'すうじ · 수', 'ひとつ', '하나', ['ふたつ 둘', 'みっつ 셋', 'よっつ 넷', 'いつつ 다섯', 'じゅう 열'], 'りんごが みっつ あります。', '사과가 세 개 있어요.', [['ねこが ふたつ います。', '고양이가 두 마리 있어요.'], ['ぜんぶで いつつです。', '모두 다섯 개예요.'], ['いくつ ですか。', '몇 개예요?'], ['いち、に、さん。', '하나, 둘, 셋.']]],
+    ['kazoku', 'かぞく', 'かぞく · 가족', 'かぞく', '가족', ['おかあさん 엄마', 'おとうさん 아빠', 'おにいさん 형', 'いもうと 여동생', 'あかちゃん 아기'], 'これは わたしの かぞくです。', '이것은 우리 가족이에요.', [['わたしは アリンです。', '나는 아린이에요.'], ['おかあさんは やさしいです。', '엄마는 다정해요.'], ['いもうとは ちいさいです。', '여동생은 작아요.'], ['かぞくが だいすきです。', '가족을 아주 좋아해요.']]],
+    ['karada', 'て', 'からだ · 몸', 'て', '손', ['め 눈', 'みみ 귀', 'あし 발', 'かみのけ 머리카락', 'ゆび 손가락'], 'てを あげます。', '손을 들어요.', [['めを とじます。', '눈을 감아요.'], ['みみで ききます。', '귀로 들어요.'], ['てを あらいます。', '손을 씻어요.'], ['あしで あるきます。', '발로 걸어요.']]],
+    ['fuku', 'ふく', 'ふく · 옷', 'ふく', '옷', ['シャツ 셔츠', 'ズボン 바지', 'くつした 양말', 'くつ 신발', 'ぼうし 모자'], 'ふくを きます。', '옷을 입어요.', [['くつを はきます。', '신발을 신어요.'], ['ぼうしを かぶります。', '모자를 써요.'], ['あかい シャツです。', '빨간 셔츠예요.'], ['ふくを たたみます。', '옷을 개요.']]],
+    ['tenki', 'はれ', 'てんき · 날씨', 'はれ', '맑음', ['あめ 비', 'くもり 흐림', 'ゆき 눈', 'かぜ 바람'], 'きょうは はれです。', '오늘은 맑아요.', [['あしたは あめです。', '내일은 비가 와요.'], ['ゆきが ふっています。', '눈이 내려요.'], ['かぜが つめたいです。', '바람이 차가워요.'], ['そとは あついです。', '밖은 더워요.']]],
+    ['kudamono', 'くだもの', 'くだもの · 과일', 'くだもの', '과일', ['りんご 사과', 'バナナ 바나나', 'みかん 귤', 'ぶどう 포도', 'いちご 딸기'], 'くだものが すきです。', '과일을 좋아해요.', [['りんごを たべます。', '사과를 먹어요.'], ['バナナは あまいです。', '바나나는 달아요.'], ['みかんを ください。', '귤을 주세요.'], ['いちごは あかいです。', '딸기는 빨개요.']]],
+    ['doubutsu', 'どうぶつ', 'どうぶつ · 동물', 'どうぶつ', '동물', ['ねこ 고양이', 'いぬ 개', 'ぞう 코끼리', 'きりん 기린', 'さる 원숭이'], 'どうぶつえんへ いきます。', '동물원에 가요.', [['ねこが ねています。', '고양이가 자고 있어요.'], ['いぬが はしります。', '개가 달려요.'], ['ぞうは おおきいです。', '코끼리는 커요.'], ['さるは たのしいです。', '원숭이는 즐거워요.']]],
+    ['omocha', 'おもちゃ', 'おもちゃ · 장난감', 'おもちゃ', '장난감', ['つみき 블록', 'ボール 공', 'にんぎょう 인형', 'くるま 자동차'], 'おもちゃで あそびます。', '장난감으로 놀아요.', [['ボールを なげます。', '공을 던져요.'], ['つみきを つみます。', '블록을 쌓아요.'], ['にんぎょうが かわいいです。', '인형이 귀여워요.'], ['かたづけを します。', '정리를 해요.']]],
+    ['kimochi', 'うれしい', 'きもち · 기분', 'うれしい', '기뻐요', ['かなしい 슬퍼요', 'たのしい 즐거워요', 'ねむい 졸려요', 'おなかが すいた 배고파요'], 'わたしは うれしいです。', '나는 기뻐요.', [['きょうは たのしいです。', '오늘은 즐거워요.'], ['すこし ねむいです。', '조금 졸려요.'], ['おなかが すきました。', '배고파요.'], ['どうしたの？', '왜 그래?']]],
+    ['doushi', 'たべる', 'どうし · 움직임', 'たべる', '먹다', ['のむ 마시다', 'はしる 달리다', 'あるく 걷다', 'ねる 자다', 'みる 보다'], 'ごはんを たべます。', '밥을 먹어요.', [['みずを のみます。', '물을 마셔요.'], ['こうえんを はしります。', '공원을 달려요.'], ['ゆっくり あるきます。', '천천히 걸어요.'], ['よる はやく ねます。', '밤에 일찍 자요.']]],
+    ['gakkou', 'えんぴつ', 'がっこう · 학교', 'えんぴつ', '연필', ['ノート 공책', 'ほん 책', 'かばん 가방', 'つくえ 책상', 'せんせい 선생님'], 'えんぴつで かきます。', '연필로 써요.', [['ほんを よみます。', '책을 읽어요.'], ['かばんに いれます。', '가방에 넣어요.'], ['せんせいに ききます。', '선생님께 물어요.'], ['つくえの うえです。', '책상 위에 있어요.']]],
+    ['norimono', 'でんしゃ', 'のりもの · 탈것', 'でんしゃ', '전철', ['バス 버스', 'くるま 자동차', 'ひこうき 비행기', 'じてんしゃ 자전거', 'ふね 배'], 'でんしゃに のります。', '전철을 타요.', [['バスで がっこうへ いきます。', '버스로 학교에 가요.'], ['ひこうきは はやいです。', '비행기는 빨라요.'], ['じてんしゃに のります。', '자전거를 타요.'], ['ふねが みえます。', '배가 보여요.']]],
+    ['aisatsu2', 'いってきます', 'あいさつ · 하루 인사', 'いってきます', '다녀올게요', ['いってらっしゃい 다녀오세요', 'ただいま 다녀왔어요', 'おかえりなさい 어서 와요', 'いただきます 잘 먹겠습니다', 'ごちそうさま 잘 먹었습니다'], 'いってきます！', '다녀올게요!', [['いってらっしゃい。', '다녀오세요.'], ['ただいま。', '다녀왔어요.'], ['おかえりなさい。', '어서 와요.'], ['いただきます。', '잘 먹겠습니다.']]]
+  ].map(u => ({ id: 'ja-' + u[0], sec: 'topic', glyph: u[1], title: u[2], word: u[3], wordKo: u[4], extras: u[5], sent: u[6], sentKo: u[7], sents: u[8] }));
+
   L.push({
     key: 'ja', flag: '🇯🇵', name: '일본어', sub: 'にほんご', speech: 'ja-JP',
     theme: { accent: '#F095AE', ink: '#3B3B7A', soft: '#FCE6EE', chip: '#FDF0F4' },
     sections: [
       { id: 'kana', name: '히라가나 46자', hint: '행별 10단원 · 글자와 낱말' },
       { id: 'daku', name: '탁음 · 요음', hint: 'が ざ だ ば ぱ · きゃ 5단원' },
-      { id: 'talk', name: '인사 · 숫자 · 여행 회화', hint: '바로 써먹는 말 10단원' }
+      { id: 'talk', name: '인사 · 숫자 · 여행 회화', hint: '바로 써먹는 말 10단원' },
+      { id: 'topic', name: '생활 주제 · せいかつ', hint: '색깔·모양·몸·학교·탈것 15단원' }
     ],
-    units: ja
+    units: ja.concat(jaTopic)
   });
 
   /* -------------------------------------------------------------- 중국어 */
@@ -247,14 +295,34 @@
     extras: r[4], sent: r[5], sentKo: r[6]
   }));
 
+  /* ---------- 생활 주제 · 日常生活 (15단원) ---------- */
+  const zhTopic = [
+    { id: 'zh-yanse', sec: 'topic', glyph: 'yánsè', title: '颜色 · 색깔', word: 'yánsè', wordCh: '颜色', wordKo: '색깔', extras: ['hóngsè 红色 빨간색', 'lánsè 蓝色 파란색', 'huángsè 黄色 노란색', 'lǜsè 绿色 초록색', 'hēisè 黑色 검정색'], sent: '苹果是红色的。', sentKo: '사과는 빨간색이에요.', sents: [['天空是蓝色的。', '하늘은 파래요.'], ['叶子是绿色的。', '잎은 초록색이에요.'], ['我喜欢白色。', '나는 하얀색을 좋아해요.'], ['这是什么颜色？', '이건 무슨 색이에요?']] },
+    { id: 'zh-xingzhuang', sec: 'topic', glyph: 'xíngzhuàng', title: '形状 · 모양', word: 'xíngzhuàng', wordCh: '形状', wordKo: '모양', extras: ['yuánxíng 圆形 동그라미', 'fāngxíng 方形 네모', 'sānjiǎoxíng 三角形 세모', 'xīngxing 星星 별'], sent: '球是圆形的。', sentKo: '공은 동그라미예요.', sents: [['窗户是方形的。', '창문은 네모예요.'], ['这是三角形。', '이것은 세모예요.'], ['我画一个星星。', '나는 별을 그려요.'], ['我喜欢圆形。', '나는 동그라미를 좋아해요.']] },
+    { id: 'zh-shuzi', sec: 'topic', glyph: 'shùzì', title: '数字 · 수', word: 'shùzì', wordCh: '数字', wordKo: '숫자', extras: ['yī 一 하나', 'èr 二 둘', 'sān 三 셋', 'sì 四 넷', 'shí 十 열'], sent: '我有三个苹果。', sentKo: '나는 사과가 세 개 있어요.', sents: [['我有两个球。', '나는 공이 두 개 있어요.'], ['一二三四五。', '하나 둘 셋 넷 다섯.'], ['一共有几个？', '모두 몇 개예요?'], ['我有十块钱。', '나는 십 원이 있어요.']] },
+    { id: 'zh-jiaren', sec: 'topic', glyph: 'jiārén', title: '家人 · 가족', word: 'jiārén', wordCh: '家人', wordKo: '가족', extras: ['māma 妈妈 엄마', 'bàba 爸爸 아빠', 'gēge 哥哥 형', 'jiějie 姐姐 누나', 'dìdi 弟弟 남동생'], sent: '这是我的家人。', sentKo: '이것은 우리 가족이에요.', sents: [['妈妈很好。', '엄마는 아주 좋아요.'], ['爸爸很高。', '아빠는 키가 커요.'], ['我喜欢姐姐。', '나는 누나를 좋아해요.'], ['我爱我的家。', '나는 우리 집을 사랑해요.']] },
+    { id: 'zh-shenti', sec: 'topic', glyph: 'shēntǐ', title: '身体 · 몸', word: 'shēntǐ', wordCh: '身体', wordKo: '몸', extras: ['shǒu 手 손', 'yǎn 眼 눈', 'ěr 耳 귀', 'jiǎo 脚 발', 'zuǐ 嘴 입'], sent: '这是我的手。', sentKo: '이것은 내 손이에요.', sents: [['我有两只眼睛。', '나는 눈이 두 개 있어요.'], ['请洗手。', '손을 씻으세요.'], ['我用耳朵听。', '나는 귀로 들어요.'], ['张开嘴巴。', '입을 벌려요.']] },
+    { id: 'zh-yifu', sec: 'topic', glyph: 'yīfu', title: '衣服 · 옷', word: 'yīfu', wordCh: '衣服', wordKo: '옷', extras: ['màozi 帽子 모자', 'kùzi 裤子 바지', 'xié 鞋 신발', 'wàzi 袜子 양말'], sent: '我穿衣服。', sentKo: '나는 옷을 입어요.', sents: [['我穿鞋。', '나는 신발을 신어요.'], ['帽子在桌子上。', '모자는 책상 위에 있어요.'], ['这是红色的衣服。', '이것은 빨간 옷이에요.'], ['裤子有点长。', '바지가 조금 길어요.']] },
+    { id: 'zh-tianqi', sec: 'topic', glyph: 'tiānqì', title: '天气 · 날씨', word: 'tiānqì', wordCh: '天气', wordKo: '날씨', extras: ['qíng 晴 맑음', 'xiàyǔ 下雨 비가 오다', 'lěng 冷 춥다', 'rè 热 덥다', 'xuě 雪 눈'], sent: '今天很晴。', sentKo: '오늘은 맑아요.', sents: [['明天下雨。', '내일은 비가 와요.'], ['今天很冷。', '오늘은 아주 추워요.'], ['外边很热。', '밖은 아주 더워요.'], ['下雪了！', '눈이 와요!']] },
+    { id: 'zh-shuiguo', sec: 'topic', glyph: 'shuǐguǒ', title: '水果 · 과일', word: 'shuǐguǒ', wordCh: '水果', wordKo: '과일', extras: ['píngguǒ 苹果 사과', 'xiāngjiāo 香蕉 바나나', 'júzi 橘子 귤', 'pútáo 葡萄 포도', 'cǎoméi 草莓 딸기'], sent: '我喜欢水果。', sentKo: '나는 과일을 좋아해요.', sents: [['苹果很甜。', '사과는 달아요.'], ['我吃香蕉。', '나는 바나나를 먹어요.'], ['请给我橘子。', '귤을 주세요.'], ['草莓是红色的。', '딸기는 빨간색이에요.']] },
+    { id: 'zh-dongwu', sec: 'topic', glyph: 'dòngwù', title: '动物 · 동물', word: 'dòngwù', wordCh: '动物', wordKo: '동물', extras: ['māo 猫 고양이', 'gǒu 狗 개', 'dàxiàng 大象 코끼리', 'hóuzi 猴子 원숭이', 'niǎo 鸟 새'], sent: '我们去动物园。', sentKo: '우리는 동물원에 가요.', sents: [['小猫在睡觉。', '고양이가 자고 있어요.'], ['小狗跑得快。', '강아지가 빨리 달려요.'], ['大象很大。', '코끼리는 아주 커요.'], ['小鸟会飞。', '새는 날 수 있어요.']] },
+    { id: 'zh-wanju', sec: 'topic', glyph: 'wánjù', title: '玩具 · 장난감', word: 'wánjù', wordCh: '玩具', wordKo: '장난감', extras: ['jīmù 积木 블록', 'qiú 球 공', 'wáwa 娃娃 인형', 'qìchē 汽车 자동차'], sent: '我玩玩具。', sentKo: '나는 장난감을 가지고 놀아요.', sents: [['这是积木。', '이것은 블록이에요.'], ['我喜欢玩球。', '나는 공놀이를 좋아해요.'], ['娃娃很可爱。', '인형이 아주 귀여워요.'], ['请收拾玩具。', '장난감을 정리하세요.']] },
+    { id: 'zh-ganjue', sec: 'topic', glyph: 'gǎnjué', title: '感觉 · 기분', word: 'gǎnjué', wordCh: '感觉', wordKo: '느낌', extras: ['gāoxìng 高兴 기뻐요', 'nánguò 难过 슬퍼요', 'lèi 累 피곤해요', 'è 饿 배고파요'], sent: '我很高兴。', sentKo: '나는 아주 기뻐요.', sents: [['你难过了吗？', '슬퍼요?'], ['我有点累。', '나는 조금 피곤해요.'], ['我饿了。', '배고파요.'], ['太好了！', '아주 좋아요!']] },
+    { id: 'zh-dongzuo', sec: 'topic', glyph: 'dòngzuò', title: '动作 · 움직임', word: 'dòngzuò', wordCh: '动作', wordKo: '동작', extras: ['chī 吃 먹다', 'hē 喝 마시다', 'pǎo 跑 달리다', 'zǒu 走 걷다', 'shuìjiào 睡觉 자다'], sent: '我吃饭。', sentKo: '나는 밥을 먹어요.', sents: [['我喝水。', '나는 물을 마셔요.'], ['我们跑一跑。', '우리 달려 봐요.'], ['慢慢走。', '천천히 걸어요.'], ['我要睡觉了。', '나는 이제 잘 거예요.']] },
+    { id: 'zh-xuexiao', sec: 'topic', glyph: 'xuéxiào', title: '学校 · 학교', word: 'xuéxiào', wordCh: '学校', wordKo: '학교', extras: ['bǐ 笔 펜', 'shū 书 책', 'shūbāo 书包 책가방', 'lǎoshī 老师 선생님', 'zhuōzi 桌子 책상'], sent: '我去学校。', sentKo: '나는 학교에 가요.', sents: [['这是我的书。', '이것은 내 책이에요.'], ['老师很好。', '선생님은 아주 좋아요.'], ['书包很重。', '책가방이 무거워요.'], ['书在桌子上。', '책은 책상 위에 있어요.']] },
+    { id: 'zh-jiaotong', sec: 'topic', glyph: 'jiāotōng', title: '交通 · 탈것', word: 'jiāotōng', wordCh: '交通', wordKo: '교통', extras: ['chē 车 자동차', 'huǒchē 火车 기차', 'fēijī 飞机 비행기', 'zìxíngchē 自行车 자전거', 'chuán 船 배'], sent: '我坐公共汽车去学校。', sentKo: '나는 버스를 타고 학교에 가요.', sents: [['火车很快。', '기차는 빨라요.'], ['飞机在天上。', '비행기는 하늘에 있어요.'], ['我骑自行车。', '나는 자전거를 타요.'], ['船在水上。', '배는 물 위에 있어요.']] },
+    { id: 'zh-shijian', sec: 'topic', glyph: 'shíjiān', title: '时间 · 시간', word: 'shíjiān', wordCh: '时间', wordKo: '시간', extras: ['jīntiān 今天 오늘', 'míngtiān 明天 내일', 'zuótiān 昨天 어제', 'zǎoshang 早上 아침'], sent: '今天是星期六。', sentKo: '오늘은 토요일이에요.', sents: [['明天见！', '내일 봐요!'], ['早上好。', '좋은 아침이에요.'], ['昨天很冷。', '어제는 아주 추웠어요.'], ['现在几点？', '지금 몇 시예요?']] }
+  ];
+
   L.push({
     key: 'zh', flag: '🇨🇳', name: '중국어', sub: '中文', speech: 'zh-CN',
     theme: { accent: '#DE4A3C', ink: '#7A5115', soft: '#FBE3DC', chip: '#FDF2EE' },
     sections: [
       { id: 'tone', name: '4성 성조와 병음', hint: '성조 체험 1 + 성모·운모 11단원' },
-      { id: 'talk', name: '기초 인사 · 숫자 · 생활 회화', hint: '바로 쓰는 말 10단원' }
+      { id: 'talk', name: '기초 인사 · 숫자 · 생활 회화', hint: '바로 쓰는 말 10단원' },
+      { id: 'topic', name: '생활 주제 · 日常生活', hint: '색깔·모양·가족·학교·탈것 15단원' }
     ],
-    units: zh
+    units: zh.concat(zhTopic)
   });
   // 중국어 병음 11단원은 '성조와 병음' 섹션에 함께 묶는다
   zh.forEach(u => { if (u.sec === 'pinyin') u.sec = 'tone'; });

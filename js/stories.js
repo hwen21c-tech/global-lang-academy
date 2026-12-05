@@ -193,13 +193,54 @@
       color: '#C8503F', why: '한자 암기 전에 귀와 입부터. 4성 성조와 성모·운모를 묶어서 익혀요.' }
   };
 
+  /* ================================================================
+     ①-2 스피드 회차 확장 — 회차당 낱말·문장 2배 + 복습 챌린지
+  ================================================================ */
+  const SPEED_MORE = {
+    'en-1': { read: ['sat', 'pat', 'tap', 'at', 'as', 'sap'], sents: [['Pat the cat.', '고양이를 토닥여요.'], ['The cat sat.', '고양이가 앉았어요.']], challenge: '어제 몰랐던 낱말 3개를 소리 내어 읽어 보세요.' },
+    'en-2': { read: ['pin', 'tin', 'nap', 'kit', 'ink', 'pan'], sents: [['The cat naps.', '고양이가 낮잠을 자요.'], ['I have a pan.', '나는 냄비가 있어요.']], challenge: 'sat · pat · tap을 다시 읽어 보세요.' },
+    'en-3': { read: ['red', 'hen', 'man', 'hat', 'dad', 'mad'], sents: [['The red hen has a hat.', '빨간 암탉이 모자를 썼어요.'], ['The man is mad.', '그 남자는 화났어요.']], challenge: 'pin · tin · nap을 다시 읽어 보세요.' },
+    'en-4': { read: ['dog', 'bug', 'sun', 'leg', 'fun', 'log'], sents: [['The dog has fun.', '개가 신나게 놀아요.'], ['The bug is on the log.', '벌레가 통나무 위에 있어요.']], challenge: 'red · hen · hat을 다시 읽어 보세요.' },
+    'en-5': { read: ['jam', 'zip', 'wet', 'vet', 'yes', 'box', 'quit'], sents: [['Yes, I like jam.', '응, 나는 잼을 좋아해요.'], ['The box is wet.', '상자가 젖었어요.']], challenge: 'dog · sun · fun을 다시 읽어 보세요.' },
+    'en-6': { read: ['ship', 'fish', 'chin', 'this', 'bath', 'wish', 'shop'], sents: [['This ship has a fish.', '이 배에는 물고기가 있어요.'], ['I wish for a shop.', '나는 가게를 갖고 싶어요.']], challenge: 'jam · zip · yes를 다시 읽어 보세요.' },
+    'en-7': { read: ['rain', 'tree', 'moon', 'seed', 'boat', 'feed', 'coat'], sents: [['The rain falls on the tree.', '비가 나무에 내려요.'], ['The boat is on the sea.', '배가 바다 위에 있어요.']], challenge: 'ship · fish · this를 다시 읽어 보세요.' },
+    'en-8': { read: ['star', 'car', 'corn', 'her', 'farm', 'hard', 'park'], sents: [['A star is in the dark sky.', '별이 어두운 하늘에 있어요.'], ['The car is in the park.', '자동차가 공원에 있어요.']], challenge: 'rain · tree · moon을 다시 읽어 보세요.' },
+    'en-9': { read: ['play', 'day', 'sea', 'night', 'light', 'week', 'rain'], sents: [['We play all day.', '우리는 하루 종일 놀아요.'], ['The light is on at night.', '밤에는 불이 켜져 있어요.']], challenge: 'star · car · corn을 다시 읽어 보세요.' },
+    'en-10': { read: ['boat', 'coat', 'cow', 'coin', 'town', 'road', 'slow'], sents: [['The cow is in the boat.', '소가 배 위에 있어요.'], ['The road is slow today.', '오늘 길이 느려요.']], challenge: 'play · day · night를 다시 읽어 보세요.' },
+    'en-11': { read: ['stop', 'hand', 'jump', 'crab', 'blue', 'clap', 'stand'], sents: [['Stop and jump!', '멈추고 점프해요!'], ['Clap your hands.', '손뼉을 쳐요.']], challenge: 'boat · coat · cow를 다시 읽어 보세요.' },
+    'en-12': { read: ['I', 'the', 'like', 'have', 'you', 'we', 'my'], sents: [['I like the cat. I have a hat.', '나는 고양이를 좋아해요. 나는 모자가 있어요.'], ['We have a cat.', '우리는 고양이가 있어요.']], challenge: '12일 동안 읽은 낱말 중 5개를 골라 문장으로 말해 보세요.' },
+    'ja-1': { read: ['あい', 'いえ', 'うえ', 'あお', 'うた', 'え'], sents: [['あおい うみ。', '푸른 바다.'], ['うえを みます。', '위를 봐요.']], challenge: 'あ行 5글자를 소리 내어 다시 읽어 보세요.' },
+    'ja-2': { read: ['かさ', 'かお', 'き', 'くつ', 'こえ', 'け'], sents: [['あかい かさ。', '빨간 우산.'], ['かおを みます。', '얼굴을 봐요.']], challenge: 'あ · い · う · え · お를 다시 읽어 보세요.' },
+    'ja-3': { read: ['さくら', 'しお', 'すし', 'せかい', 'そら', 'せなか'], sents: [['さくらが さいた。', '벚꽃이 피었어요.'], ['そらが あおい。', '하늘이 파래요.']], challenge: 'か行 5글자를 다시 읽어 보세요.' },
+    'ja-4': { read: ['たまご', 'ちず', 'つき', 'て', 'とり', 'たべる'], sents: [['たまごを たべた。', '달걀을 먹었어요.'], ['つきが きれい。', '달이 예뻐요.']], challenge: 'さ行 5글자를 다시 읽어 보세요.' },
+    'ja-5': { read: ['なつ', 'にく', 'ぬの', 'ねこ', 'のり', 'なみ'], sents: [['なつは あつい。', '여름은 더워요.'], ['ねこが ねている。', '고양이가 자고 있어요.']], challenge: 'た行 5글자를 다시 읽어 보세요.' },
+    'ja-6': { read: ['はな', 'ひと', 'ふね', 'へび', 'ほし', 'はる'], sents: [['はなが さいた。', '꽃이 피었어요.'], ['ほしが きれい。', '별이 예뻐요.']], challenge: 'な行 5글자를 다시 읽어 보세요.' },
+    'ja-7': { read: ['まど', 'みず', 'むし', 'め', 'もり', 'まつり'], sents: [['まどを あけます。', '창문을 열어요.'], ['みずを のみます。', '물을 마셔요.']], challenge: 'は行 5글자를 다시 읽어 보세요.' },
+    'ja-8': { read: ['やま', 'ゆき', 'よる', 'らいおん', 'わに', 'やさい'], sents: [['ゆきの やま。', '눈 덮인 산.'], ['やまが たかい。', '산이 높아요.']], challenge: 'ま行 5글자를 다시 읽어 보세요.' },
+    'ja-9': { read: ['がっこう', 'ぎゅうにゅう', 'ざっし', 'でんしゃ', 'ぱん', 'ごはん'], sents: [['がっこうへ いきます。', '학교에 가요.'], ['ぱんを たべます。', '빵을 먹어요.']], challenge: '히라가나 46자 중 10자를 골라 읽어 보세요.' },
+    'ja-10': { read: ['おはよう', 'こんにちは', 'ありがとう', 'さようなら'], sents: [['おはよう。げんき？', '좋은 아침. 잘 지냈어?'], ['ありがとう！', '고마워!']], challenge: '오늘 배운 인사 4개를 가족에게 말해 보세요.' },
+    'zh-1': { read: ['māma', 'mǎ', 'mà', 'ā', 'mǎi'], sents: [['妈妈好。', '엄마, 안녕.'], ['妈妈骂马。', '엄마가 말을 꾸짖어요.']], challenge: 'mā · má · mǎ · mà 네 성조를 다시 들어 보세요.' },
+    'zh-2': { read: ['bàba', 'māo', 'fēi', 'bǐ', 'bēi'], sents: [['爸爸好。', '아빠, 안녕.'], ['猫飞。', '고양이가 날아요.']], challenge: 'mā · mǎ를 다시 들어 보세요.' },
+    'zh-3': { read: ['dà', 'tù', 'nǐ', 'dì', 'lǎo'], sents: [['弟弟很好。', '동생이 아주 착해요.'], ['兔子大。', '토끼가 커요.']], challenge: 'bàba · māo를 다시 읽어 보세요.' },
+    'zh-4': { read: ['gǒu', 'kāi', 'hǎo', 'gē', 'hē', 'huā'], sents: [['小狗很好。', '강아지가 아주 착해요.'], ['哥哥喝水。', '형이 물을 마셔요.']], challenge: 'dà · tù · nǐ를 다시 읽어 보세요.' },
+    'zh-5': { read: ['jiā', 'qī', 'xǐ', 'jiǔ', 'xiè', 'jiào'], sents: [['这是我的家。', '여기는 우리 집이에요.'], ['我洗九。', '나는 아홉을 씻어요.']], challenge: 'gǒu · kāi · hǎo를 다시 읽어 보세요.' },
+    'zh-6': { read: ['zhǐ', 'chī', 'shū', 'shuǐ', 'zhōu', 'rì'], sents: [['我吃米饭。', '나는 밥을 먹어요.'], ['我喝水。', '나는 물을 마셔요.']], challenge: 'jiā · qī · xiè를 다시 읽어 보세요.' },
+    'zh-7': { read: ['zǎo', 'cài', 'sān', 'sì', 'zuò', 'zǒu'], sents: [['我吃菜。', '나는 채소를 먹어요.'], ['我坐。', '나는 앉아요.']], challenge: 'zhǐ · chī · shū를 다시 읽어 보세요.' },
+    'zh-8': { read: ['nǐhǎo', 'xièxie', 'zàijiàn', 'yī', 'shí', 'èr'], sents: [['你好！你好吗？', '안녕! 잘 지내?'], ['谢谢！再见！', '고마워! 잘 가!']], challenge: 'zǎo · cài · sān을 다시 읽어 보세요.' },
+    'zh-9': { read: ['wǒ', 'nǐ', 'tā', 'māma', 'bàba', 'gāoxìng'], sents: [['我很高兴。', '나는 아주 기뻐요.'], ['你是我的朋友。', '너는 내 친구예요.']], challenge: 'nǐhǎo · xièxie를 다시 읽어 보세요.' },
+    'zh-10': { read: ['qǐng', 'duōshao', 'yào', 'míngtiān', 'zài'], sents: [['请给我水。', '물 좀 주세요.'], ['明天见！', '내일 봐요!']], challenge: '오늘 배운 부탁 표현 3개를 가족에게 말해 보세요.' },
+  };
+
   function mkUnit(lang, day) {
+    const more = SPEED_MORE[lang + '-' + day.d] || {};
     return {
       id: 'sp-' + lang + '-' + day.d,
       sec: 'SP', spd: true, spdLang: lang, day: day.d,
       glyph: day.glyph, title: 'Day ' + day.d + ' · ' + day.sounds.join(' '),
-      word: day.word, wordCh: day.wordCh, wordKo: day.wordKo, extras: day.extras,
-      sent: day.sent, sentKo: day.sentKo, read: day.read, tip: day.tip, boss: !!day.boss
+      word: day.word, wordCh: day.wordCh, wordKo: day.wordKo, extras: (day.extras || []).concat(more.read || []),
+      sent: day.sent, sentKo: day.sentKo, read: (day.read || []).concat(more.read || []),
+      sents: more.sents || null, challenge: more.challenge || '',
+      tip: day.tip, boss: !!day.boss
     };
   }
 
@@ -211,6 +252,8 @@
       lang: lang, title: meta.title, sub: meta.sub, why: meta.why, color: meta.color,
       total: days.length,
       days: days.map(day => ({ d: day.d, sounds: day.sounds, read: day.read, tip: day.tip,
+        more: (SPEED_MORE[lang + '-' + day.d] || {}).read || [],
+        challenge: (SPEED_MORE[lang + '-' + day.d] || {}).challenge || '',
         title: day.sounds.join(' '), word: day.word, wordKo: day.wordKo, boss: !!day.boss,
         unitId: 'sp-' + lang + '-' + day.d }))
     };
@@ -662,6 +705,186 @@
         scene: { bg: 'room', a: [['grandma', 196, 152, 1.1, 'joy'], ['mom', 140, 152, 0.95, 'happy'], ['girl', 96, 152, 0.95, 'joy']], p: [['cake', 242, 152, 1.05, true]] } },
       { s: '我爱奶奶。', ko: '할머니를 사랑해요.',
         scene: { bg: 'room', a: [['grandma', 146, 152, 1.1, 'joy'], ['girl', 212, 152, 1.05, 'joy']], p: [['gift', 92, 158, 1.15]] } }
+    ]
+  });
+
+  /* ================================================================
+     ③ 4차 추가 그림책 9권 (영 3 · 일 3 · 중 3) — 총 30권
+  ================================================================ */
+  book({
+    id: 'sb-en-10', lang: 'en', stage: 1, cover: '🐛',
+    title: 'Hop, Bug, Hop!', sub: '폴짝, 벌레야!',
+    note: 'u · g · p · s 음가로 읽는 짧은 동화',
+    keys: [['hop', '폴짝 뛰다'], ['bug', '벌레'], ['mug', '머그컵'], ['sun', '해'], ['stop', '멈추다']],
+    panels: [
+      { s: 'A bug hops on a mug.', ko: '벌레가 머그컵 위로 폴짝 뛰어요.',
+        scene: { bg: 'kitchen', a: [['bug', 150, 152, 1.35, 'joy']], p: [['mug', 200, 152, 1.4]] } },
+      { s: 'Hop, hop, hop!', ko: '폴짝, 폴짝, 폴짝!',
+        scene: { bg: 'kitchen', a: [['bug', 172, 156, 1.3, 'joy']], p: [['cup', 90, 152, 1.3], ['pot', 250, 152, 1]] } },
+      { s: 'The bug hops to the sun.', ko: '벌레가 해를 향해 폴짝 뛰어요.',
+        scene: { bg: 'meadow', a: [['bug', 158, 154, 1.3, 'joy']], p: [['sunflower', 70, 156, 1.1], ['flower', 250, 158, 1]] } },
+      { s: 'Stop, bug! Sit on the rug.', ko: '멈춰, 벌레야! 카펫에 앉아요.',
+        scene: { bg: 'room', a: [['bug', 160, 152, 1.3, 'happy'], ['girl', 96, 152, 1.05, 'surprised']], p: [['rug', 172, 172, 1.3, true]] } },
+      { s: 'The bug naps on the rug.', ko: '벌레가 카펫에서 낮잠을 자요.',
+        scene: { bg: 'room', sky: 'dusk', a: [['bug', 162, 152, 1.25, 'sleepy']], p: [['rug', 168, 172, 1.25, true], ['chair', 60, 150, 1]] } }
+    ]
+  });
+
+  book({
+    id: 'sb-en-11', lang: 'en', stage: 2, cover: '❄️',
+    title: 'Snow Day', sub: '눈 오는 날',
+    note: '겨울 · 날씨 낱말과 짧은 문장',
+    keys: [['snow', '눈'], ['cold', '추운'], ['warm', '따뜻한'], ['snowman', '눈사람'], ['coat', '코트']],
+    panels: [
+      { s: 'It is snowing!', ko: '눈이 와요!',
+        scene: { bg: 'snow', a: [['girl', 148, 152, 1.15, 'surprised']], p: [['snowman', 240, 156, 1.1], ['pine', 60, 156, 0.9]] } },
+      { s: 'Brrr! It is cold.', ko: '으, 추워요.',
+        scene: { bg: 'snow', a: [['boy', 160, 152, 1.1, 'shy']], p: [['pine', 250, 156, 1], ['tree', 54, 152, 0.9]] } },
+      { s: 'I wear a warm coat.', ko: '나는 따뜻한 코트를 입어요.',
+        scene: { bg: 'snow', a: [['girl', 150, 152, 1.15, 'happy']], p: [['snowman', 236, 156, 1.05]] } },
+      { s: 'We make a snowman.', ko: '우리는 눈사람을 만들어요.',
+        scene: { bg: 'snow', a: [['girl', 112, 152, 1.05, 'joy'], ['boy', 196, 152, 1.05, 'joy']], p: [['snowman', 154, 156, 1.25]] } },
+      { s: 'The snowman smiles at us.', ko: '눈사람이 우리를 보고 웃어요.',
+        scene: { bg: 'snow', sky: 'dusk', a: [['girl', 116, 152, 1.05, 'joy'], ['boy', 196, 152, 1.05, 'laugh']], p: [['snowman', 156, 156, 1.2], ['pine', 288, 156, 0.9]] } },
+      { s: 'Good night, snowman.', ko: '잘 자, 눈사람.',
+        scene: { bg: 'night', a: [['girl', 160, 152, 1.1, 'sleepy']], p: [['snowman', 232, 156, 1.1], ['moon', 62, 92, 1, false]] } }
+    ]
+  });
+
+  book({
+    id: 'sb-en-12', lang: 'en', stage: 3, cover: '🎂',
+    title: 'My Birthday Party', sub: '내 생일 파티',
+    note: '가족 · 친구 · 선물 이야기',
+    keys: [['birthday', '생일'], ['party', '파티'], ['candle', '촛불'], ['present', '선물'], ['happy', '행복한']],
+    panels: [
+      { s: 'Today is my birthday!', ko: '오늘은 내 생일이에요!',
+        scene: { bg: 'room', a: [['girl', 150, 152, 1.2, 'joy']], p: [['balloon', 84, 120, 1.1, false], ['balloon', 244, 116, 1, false]] } },
+      { s: 'Mom makes a big cake.', ko: '엄마가 큰 케이크를 만들어요.',
+        scene: { bg: 'kitchen', a: [['mom', 186, 152, 1.1, 'happy']], p: [['cake', 150, 152, 1.3], ['bowl', 78, 152, 1]] } },
+      { s: 'There are six candles.', ko: '촛불이 여섯 개 있어요.',
+        scene: { bg: 'room', a: [['girl', 150, 152, 1.15, 'surprised']], p: [['cake', 216, 152, 1.2]] } },
+      { s: 'My friends come to my party.', ko: '친구들이 파티에 와요.',
+        scene: { bg: 'room', a: [['boy', 108, 152, 1.05, 'joy'], ['girl', 168, 152, 1.05, 'joy'], ['girl', 228, 152, 1.05, 'laugh']], p: [['gift', 66, 158, 1.1]] } },
+      { s: 'I blow out the candles.', ko: '나는 촛불을 불어요.',
+        scene: { bg: 'room', a: [['girl', 154, 152, 1.2, 'joy']], p: [['cake', 220, 152, 1.25]] } },
+      { s: 'Thank you! I am so happy.', ko: '고마워! 나는 정말 행복해요.',
+        scene: { bg: 'room', sky: 'dusk', a: [['girl', 148, 152, 1.15, 'joy'], ['mom', 216, 152, 1.05, 'happy']], p: [['gift', 76, 158, 1.15]] } }
+    ]
+  });
+
+  book({
+    id: 'sb-ja-7', lang: 'ja', stage: 1, cover: '🐱',
+    title: 'ねこが すき', sub: '고양이가 좋아요',
+    note: 'あ행·か行 낱말로 읽는 첫 동화',
+    keys: [['ねこ', '고양이'], ['すき', '좋아해요'], ['かお', '얼굴'], ['あかい', '빨간'], ['こえ', '목소리']],
+    panels: [
+      { s: 'ねこが います。', ko: '고양이가 있어요.',
+        scene: { bg: 'room', a: [['cat', 158, 152, 1.35, 'happy']], p: [['rug', 166, 172, 1.25, true]] } },
+      { s: 'ねこの かおは まるい。', ko: '고양이 얼굴은 동그래요.',
+        scene: { bg: 'room', a: [['cat', 150, 152, 1.4, 'shy']], p: [['chair', 60, 150, 1]] } },
+      { s: 'あかい ボールが すき。', ko: '빨간 공을 좋아해요.',
+        scene: { bg: 'room', a: [['cat', 150, 152, 1.3, 'joy']], p: [['ball', 232, 160, 1.25]] } },
+      { s: 'こえが かわいい。', ko: '목소리가 귀여워요.',
+        scene: { bg: 'meadow', a: [['cat', 152, 152, 1.3, 'joy'], ['girl', 226, 152, 1.05, 'joy']], p: [['flower', 62, 158, 1]] } },
+      { s: 'いっしょに あそびます。', ko: '함께 놀아요.',
+        scene: { bg: 'meadow', sky: 'dusk', a: [['girl', 120, 152, 1.1, 'joy'], ['cat', 196, 154, 1.2, 'laugh']], p: [['tree', 272, 152, 1.05]] } }
+    ]
+  });
+
+  book({
+    id: 'sb-ja-8', lang: 'ja', stage: 2, cover: '⛄',
+    title: 'ゆきの ひ', sub: '눈 오는 날',
+    note: '겨울 · 날씨 낱말과 문장',
+    keys: [['ゆき', '눈'], ['さむい', '추워요'], ['ゆきだるま', '눈사람'], ['あたたかい', '따뜻해요'], ['しろい', '하얀']],
+    panels: [
+      { s: 'ゆきが ふって います。', ko: '눈이 내려요.',
+        scene: { bg: 'snow', a: [['girl', 152, 152, 1.15, 'surprised']], p: [['snowman', 240, 156, 1.05], ['pine', 58, 156, 0.9]] } },
+      { s: 'とても さむいです。', ko: '아주 추워요.',
+        scene: { bg: 'snow', a: [['boy', 158, 152, 1.1, 'shy']], p: [['pine', 248, 156, 1]] } },
+      { s: 'あたたかい コートを きます。', ko: '따뜻한 코트를 입어요.',
+        scene: { bg: 'snow', a: [['girl', 150, 152, 1.15, 'happy']], p: [['snowman', 236, 156, 1]] } },
+      { s: 'ゆきだるまを つくります。', ko: '눈사람을 만들어요.',
+        scene: { bg: 'snow', a: [['girl', 112, 152, 1.05, 'joy'], ['boy', 196, 152, 1.05, 'joy']], p: [['snowman', 154, 156, 1.25]] } },
+      { s: 'しろい ゆきだるま。', ko: '하얀 눈사람.',
+        scene: { bg: 'snow', sky: 'dusk', a: [['girl', 150, 152, 1.1, 'joy']], p: [['snowman', 208, 156, 1.2]] } },
+      { s: 'おやすみなさい。', ko: '잘 자요.',
+        scene: { bg: 'night', a: [['girl', 160, 152, 1.1, 'sleepy']], p: [['snowman', 230, 156, 1.1], ['moon', 60, 92, 1, false]] } }
+    ]
+  });
+
+  book({
+    id: 'sb-ja-9', lang: 'ja', stage: 3, cover: '🍱',
+    title: 'おべんとう', sub: '도시락',
+    note: '먹을 것 · 가족과 함께하는 점심',
+    keys: [['おべんとう', '도시락'], ['たまご', '달걀'], ['ごはん', '밥'], ['おいしい', '맛있어요'], ['ありがとう', '고마워']],
+    panels: [
+      { s: 'おかあさんが おべんとうを つくります。', ko: '엄마가 도시락을 만들어요.',
+        scene: { bg: 'kitchen', a: [['mom', 186, 152, 1.15, 'happy']], p: [['bowl', 128, 152, 1.2], ['egg', 226, 156, 1.05]] } },
+      { s: 'たまごと ごはんが はいって います。', ko: '달걀과 밥이 들어 있어요.',
+        scene: { bg: 'kitchen', a: [['mom', 190, 152, 1.05, 'happy']], p: [['bowl', 132, 152, 1.25]] } },
+      { s: 'こうえんで たべます。', ko: '공원에서 먹어요.',
+        scene: { bg: 'park', a: [['girl', 148, 152, 1.15, 'joy'], ['boy', 216, 152, 1.05, 'joy']], p: [['bench', 92, 152, 1.1]] } },
+      { s: 'とても おいしいです！', ko: '아주 맛있어요!',
+        scene: { bg: 'park', a: [['girl', 152, 152, 1.2, 'laugh']], p: [['basket', 228, 158, 1.1]] } },
+      { s: 'おかあさん、ありがとう。', ko: '엄마, 고마워요.',
+        scene: { bg: 'house', sky: 'dusk', a: [['girl', 148, 152, 1.15, 'joy'], ['mom', 216, 152, 1.05, 'happy']], p: [['house', 58, 150, 0.9]] } }
+    ]
+  });
+
+  book({
+    id: 'sb-zh-7', lang: 'zh', stage: 1, cover: '🐶',
+    title: '小猫和小狗', sub: '고양이와 강아지',
+    note: '猫 · 狗 · 大 · 小 기초 글자 동화',
+    keys: [['māo', '고양이'], ['gǒu', '개'], ['dà', '큰'], ['xiǎo', '작은'], ['hǎo', '좋다']],
+    panels: [
+      { s: '小猫和小狗是朋友。', ko: '고양이와 강아지는 친구예요.',
+        scene: { bg: 'meadow', a: [['cat', 116, 152, 1.15, 'happy'], ['dog', 200, 152, 1.2, 'joy']], p: [['bush', 62, 156, 1]] } },
+      { s: '小猫很小。', ko: '고양이는 작아요.',
+        scene: { bg: 'meadow', a: [['cat', 150, 152, 1.15, 'shy']], p: [['flower', 232, 158, 1]] } },
+      { s: '小狗很大。', ko: '강아지는 커요.',
+        scene: { bg: 'meadow', a: [['dog', 156, 152, 1.3, 'joy']], p: [['tree', 60, 152, 1.05]] } },
+      { s: '它们一起玩球。', ko: '둘은 함께 공을 가지고 놀아요.',
+        scene: { bg: 'park', a: [['cat', 108, 152, 1.05, 'joy'], ['dog', 202, 152, 1.15, 'laugh']], p: [['ball', 156, 160, 1.1]] } },
+      { s: '它们很开心。', ko: '둘은 아주 즐거워요.',
+        scene: { bg: 'park', sky: 'dusk', a: [['cat', 116, 152, 1.05, 'joy'], ['dog', 198, 152, 1.15, 'joy']], p: [['bench', 262, 152, 1]] } }
+    ]
+  });
+
+  book({
+    id: 'sb-zh-8', lang: 'zh', stage: 2, cover: '🌧️',
+    title: '下雨天', sub: '비 오는 날',
+    note: '날씨 · 우산 · 약속 이야기',
+    keys: [['xiàyǔ', '비가 오다'], ['sǎn', '우산'], ['lěng', '춥다'], ['hóngsè', '빨간색'], ['míngtiān', '내일']],
+    panels: [
+      { s: '今天下雨了。', ko: '오늘 비가 와요.',
+        scene: { bg: 'rain', a: [['girl', 150, 152, 1.15, 'surprised']], p: [['puddle', 226, 172, 1.2, true]] } },
+      { s: '我拿红色的伞。', ko: '나는 빨간 우산을 들어요.',
+        scene: { bg: 'rain', a: [['girl', 150, 152, 1.15, 'happy']], p: [['umbrella', 150, 118, 1.2, false]] } },
+      { s: '天有点冷。', ko: '날씨가 조금 추워요.',
+        scene: { bg: 'rain', a: [['boy', 158, 152, 1.1, 'shy']], p: [['puddle', 90, 172, 1.1, true]] } },
+      { s: '我和朋友一起走。', ko: '나는 친구와 함께 걸어요.',
+        scene: { bg: 'rain', a: [['girl', 116, 152, 1.05, 'joy'], ['boy', 200, 152, 1.05, 'joy']], p: [['umbrella', 158, 112, 1.3, false]] } },
+      { s: '明天会晴吗？', ko: '내일은 맑을까요?',
+        scene: { bg: 'rain', sky: 'dusk', a: [['girl', 156, 152, 1.1, 'happy']], p: [['house', 60, 150, 0.9]] } }
+    ]
+  });
+
+  book({
+    id: 'sb-zh-9', lang: 'zh', stage: 3, cover: '🎈',
+    title: '我的生日', sub: '내 생일',
+    note: '가족 · 친구 · 생일 파티',
+    keys: [['shēngrì', '생일'], ['dàngāo', '케이크'], ['lǐwù', '선물'], ['péngyou', '친구'], ['kuàilè', '즐거운']],
+    panels: [
+      { s: '今天是我的生日。', ko: '오늘은 내 생일이에요.',
+        scene: { bg: 'room', a: [['boy', 150, 152, 1.2, 'joy']], p: [['balloon', 84, 118, 1.1, false], ['balloon', 244, 114, 1, false]] } },
+      { s: '妈妈做了蛋糕。', ko: '엄마가 케이크를 만들었어요.',
+        scene: { bg: 'kitchen', a: [['mom', 186, 152, 1.1, 'happy']], p: [['cake', 150, 152, 1.3]] } },
+      { s: '朋友送我礼物。', ko: '친구가 선물을 줬어요.',
+        scene: { bg: 'room', a: [['girl', 116, 152, 1.05, 'joy'], ['boy', 190, 152, 1.1, 'joy']], p: [['gift', 246, 158, 1.15]] } },
+      { s: '我们一起唱歌。', ko: '우리는 함께 노래해요.',
+        scene: { bg: 'room', a: [['boy', 112, 152, 1.05, 'laugh'], ['girl', 176, 152, 1.05, 'joy'], ['mom', 236, 152, 1, 'happy']], p: [['cake', 66, 152, 1.05]] } },
+      { s: '我很开心，谢谢大家！', ko: '나는 아주 기뻐요, 모두 고마워요!',
+        scene: { bg: 'room', sky: 'dusk', a: [['boy', 150, 152, 1.15, 'joy']], p: [['gift', 232, 158, 1.15], ['balloon', 66, 120, 1, false]] } }
     ]
   });
 

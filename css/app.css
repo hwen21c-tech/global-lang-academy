@@ -1231,3 +1231,64 @@ body.class-mode .view { padding-bottom: 28px; }
   .lang-tabs.wrap button { font-size: 10.5px; }
   .num-opt .num-w { font-size: 12.5px; }
 }
+
+/* =====================================================================
+   v5 · 소리 바(속도 3단계 + 한글 읽기 토글) · 한글 읽는 법 표기
+   ===================================================================== */
+.soundbar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin: 6px 0 10px; padding: 7px 8px;
+  border-radius: 16px; background: rgba(255, 249, 238, .96);
+  border: 1.5px solid var(--line); backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(120, 96, 60, .08);
+}
+.soundbar .sb-label { font-size: 10.5px; font-weight: 900; color: var(--ink-soft); letter-spacing: .02em; }
+.soundbar .sb-rates { display: flex; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.soundbar .sb-rate {
+  flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+  padding: 5px 4px; border-radius: 12px; line-height: 1.1;
+  background: #FFFDF8; border: 1.5px solid var(--line);
+  font-size: 11.5px; font-weight: 900; color: var(--ink);
+  white-space: nowrap;
+}
+.soundbar .sb-rate .sb-sub { font-size: 9px; font-weight: 800; color: var(--ink-soft); }
+.soundbar .sb-rate.on {
+  background: #FFF1CD; border-color: #E0BE72; color: #7A5312;
+  box-shadow: 0 0 0 2px rgba(234, 207, 135, .35);
+}
+.soundbar .sb-rate.on .sb-sub { color: #8A6218; }
+.soundbar .sb-pron {
+  flex: 0 0 auto; padding: 7px 10px; border-radius: 12px;
+  background: #FFFDF8; border: 1.5px solid var(--line);
+  font-size: 11px; font-weight: 900; color: var(--ink);
+  white-space: nowrap;
+}
+.soundbar .sb-pron.on { background: #EAF3EA; border-color: #B9D9BE; color: #2F6B48; }
+
+/* 한글 읽는 법 */
+.pron {
+  display: block; margin-top: 2px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .01em;
+  color: #9A7B4F; word-break: keep-all; line-height: 1.35;
+}
+.pic-card .pron { font-size: 10px; text-align: center; }
+.wchip .pron { display: inline; margin-left: 3px; font-size: 10px; }
+.sentence .pron { margin-top: 3px; font-size: 11.5px; }
+.mini-page .pron { font-size: 10px; }
+.read-text .pron { margin-top: 4px; font-size: 12.5px; }
+.song-line .pron { font-size: 10px; margin-top: 1px; }
+.tl .pron { font-size: 11px; margin-top: 2px; }
+.rp-q .pron { font-size: 10.5px; }
+.radio-box .pron { font-size: 11px; color: #FFE3B0; }
+.sl-t + .pron { margin-top: 0; }
+.big-glyph .pron { font-size: 12px; text-align: center; margin-top: 2px; }
+.track .pron, .unit-row .pron { font-size: 10px; }
+body.nopron .pron { display: none; }
+
+@media (max-width: 359px) {
+  .soundbar .sb-rate { font-size: 10.5px; padding: 4px 2px; }
+  .soundbar .sb-rate .sb-sub { display: none; }
+  .soundbar .sb-pron { font-size: 10px; padding: 6px 7px; }
+}
