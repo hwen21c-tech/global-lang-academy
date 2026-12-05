@@ -777,7 +777,7 @@ window.G = (function () {
       SAY.settle = setTimeout(() => {
         if (SAY.said && SAY.said.trim()) SAY.prev = SAY.said.trim();
         sayEnd();
-      }, 1200);
+      }, 1500);
     };
     rec.onerror = function (ev) {
       const err = ev && ev.error;
@@ -1010,7 +1010,7 @@ window.G = (function () {
     reading, pronTag,
     refreshVoices, voiceFor, voiceNote, speak, speakOnline, stopSpeak, effRate,
     tone, chimeGood, chimeStamp, chimeSoft, toast, confetti, teacherSVG,
-    startSay, finishSay() { sayEnd(); }, stopSay() { sayAbort(true); },
+    startSay, finishSay() { if (SAY.done) sayAbort(true); else sayEnd(); }, stopSay() { sayAbort(true); },
     sayAgain() { if (SAY.text) startSay({ text: SAY.text, lang: SAY.lang, key: SAY.key }); },
     sayOpen: () => !SAY.done,
     openModal, closeModal, normText, similarity
